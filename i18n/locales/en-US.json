@@ -1,0 +1,66 @@
+{
+    "app": {
+        "name": "Glosc Nutri",
+        "tagline": "Smart nutrition companion"
+    },
+    "nav": {
+        "dashboard": "Dashboard",
+        "record": "Record",
+        "recommend": "Recommend",
+        "profile": "Profile"
+    },
+    "dashboard": {
+        "title": "Today Dashboard",
+        "subtitle": "Track your nutrition and health score",
+        "calories": "Calories",
+        "protein": "Protein",
+        "carbs": "Carbs",
+        "fat": "Fat",
+        "healthScore": "Health Score",
+        "completionRate": "Completion Rate",
+        "recentLogs": "Recent Logs",
+        "emptyLogs": "No logs yet today",
+        "viewMore": "View details"
+    },
+    "record": {
+        "title": "Photo Log",
+        "subtitle": "Upload a food photo, AI will analyze",
+        "upload": "Upload Image",
+        "analyze": "Analyze",
+        "analyzing": "AI is thinking...",
+        "adjust": "Adjust Results",
+        "confirm": "Confirm Log"
+    },
+    "recommend": {
+        "title": "Smart Recommendations",
+        "insight": "Nutrition Gap Insights",
+        "suggestions": "Next Meal Suggestions"
+    },
+    "profile": {
+        "title": "Profile",
+        "login": "Sign in",
+        "register": "Sign up",
+        "logout": "Sign out",
+        "bodyProfile": "Body Profile",
+        "gender": "Gender",
+        "age": "Age",
+        "height": "Height",
+        "weight": "Weight",
+        "activity": "Activity"
+    },
+    "auth": {
+        "email": "Email",
+        "password": "Password",
+        "nickname": "Nickname",
+        "signIn": "Sign in",
+        "signUp": "Sign up",
+        "haveAccount": "Already have an account?",
+        "noAccount": "New here?"
+    },
+    "common": {
+        "save": "Save",
+        "cancel": "Cancel",
+        "edit": "Edit",
+        "loading": "Loading"
+    }
+}

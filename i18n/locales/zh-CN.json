@@ -1,0 +1,66 @@
+{
+    "app": {
+        "name": "Glosc Nutri",
+        "tagline": "智能健康饮食助手"
+    },
+    "nav": {
+        "dashboard": "首页",
+        "record": "记录",
+        "recommend": "推荐",
+        "profile": "我的"
+    },
+    "dashboard": {
+        "title": "今日仪表盘",
+        "subtitle": "追踪你的营养与健康分",
+        "calories": "卡路里",
+        "protein": "蛋白质",
+        "carbs": "碳水",
+        "fat": "脂肪",
+        "healthScore": "健康分",
+        "completionRate": "完成率",
+        "recentLogs": "最近记录",
+        "emptyLogs": "今天还没有记录",
+        "viewMore": "查看详情"
+    },
+    "record": {
+        "title": "拍照记录",
+        "subtitle": "上传食物照片，AI 自动识别",
+        "upload": "上传图片",
+        "analyze": "开始识别",
+        "analyzing": "AI 思考中...",
+        "adjust": "调整结果",
+        "confirm": "确认记录"
+    },
+    "recommend": {
+        "title": "智能推荐",
+        "insight": "营养缺口分析",
+        "suggestions": "下一餐建议"
+    },
+    "profile": {
+        "title": "个人档案",
+        "login": "登录",
+        "register": "注册",
+        "logout": "退出登录",
+        "bodyProfile": "身体档案",
+        "gender": "性别",
+        "age": "年龄",
+        "height": "身高",
+        "weight": "体重",
+        "activity": "活动水平"
+    },
+    "auth": {
+        "email": "邮箱",
+        "password": "密码",
+        "nickname": "昵称",
+        "signIn": "登录",
+        "signUp": "注册",
+        "haveAccount": "已有账号？",
+        "noAccount": "还没有账号？"
+    },
+    "common": {
+        "save": "保存",
+        "cancel": "取消",
+        "edit": "编辑",
+        "loading": "加载中"
+    }
+}
