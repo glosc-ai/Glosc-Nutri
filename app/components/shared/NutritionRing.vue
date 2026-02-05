@@ -3,6 +3,7 @@ interface Props {
     value: number;
 }
 
+const { t } = useI18n();
 const props = defineProps<Props>();
 
 const progress = computed(() => Math.min(100, Math.max(0, props.value)));
@@ -22,7 +23,7 @@ const progress = computed(() => Math.min(100, Math.max(0, props.value)));
                 cx="60"
                 cy="60"
                 r="50"
-                class="fill-none stroke-emerald-500"
+                class="fill-none stroke-[color:var(--brand)]"
                 stroke-width="12"
                 stroke-linecap="round"
                 :stroke-dasharray="2 * Math.PI * 50"
@@ -34,7 +35,7 @@ const progress = computed(() => Math.min(100, Math.max(0, props.value)));
             <p
                 class="text-xs uppercase tracking-[0.25em] text-muted-foreground"
             >
-                score
+                {{ t("dashboard.healthScore") }}
             </p>
         </div>
     </div>

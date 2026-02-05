@@ -35,7 +35,7 @@ const setLocale = (event: Event) => {
                         {{ t("app.tagline") }}
                     </p>
                     <h1
-                        class="mt-2 text-3xl font-semibold text-foreground md:text-4xl"
+                        class="mt-2 text-3xl font-semibold tracking-tight text-foreground md:text-4xl"
                     >
                         {{ runtimeConfig.public.appName }}
                     </h1>
