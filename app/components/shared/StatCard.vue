@@ -23,17 +23,19 @@ const toneClasses = computed(() => {
 </script>
 
 <template>
-    <div class="rounded-2xl border p-4 shadow-sm" :class="toneClasses">
-        <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground">
-            {{ label }}
-        </p>
-        <div class="mt-3 flex items-baseline gap-2">
-            <span class="text-2xl font-semibold">
-                {{ value }}
-            </span>
-            <span v-if="unit" class="text-xs text-muted-foreground">
-                {{ unit }}
-            </span>
-        </div>
-    </div>
+    <Card class="rounded-2xl py-0 shadow-sm" :class="toneClasses">
+        <CardContent class="px-4 py-4">
+            <p class="text-xs uppercase tracking-[0.3em] text-muted-foreground">
+                {{ label }}
+            </p>
+            <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-2xl font-semibold">
+                    {{ value }}
+                </span>
+                <span v-if="unit" class="text-xs text-muted-foreground">
+                    {{ unit }}
+                </span>
+            </div>
+        </CardContent>
+    </Card>
 </template>

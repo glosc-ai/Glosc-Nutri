@@ -1,5 +1,6 @@
 import { createError, readBody } from "h3";
 import User from "~~/server/models/User";
+import { assertMongoConfigured } from "~~/server/utils/db";
 import { verifyPassword } from "~~/server/utils/password";
 import { sanitizeUser } from "~~/server/utils/auth";
 import { signToken } from "~~/server/utils/jwt";
@@ -17,6 +18,8 @@ export default defineEventHandler(async (event) => {
             statusMessage: "Invalid payload",
         });
     }
+
+    assertMongoConfigured();
 
     const user = await User.findOne({ email });
     if (!user) {

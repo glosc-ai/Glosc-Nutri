@@ -35,5 +35,8 @@ const FoodLogSchema = new Schema(
     { timestamps: true },
 );
 
-export default mongoose.models.FoodLog ||
+const FoodLogModel =
+    (mongoose.models.FoodLog as mongoose.Model<any> | undefined) ||
     mongoose.model("FoodLog", FoodLogSchema);
+
+export default FoodLogModel;

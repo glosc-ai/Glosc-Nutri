@@ -22,39 +22,39 @@ const submit = async () => {
 </script>
 
 <template>
-    <section
-        class="mx-auto max-w-md space-y-6 rounded-3xl border border-border bg-card/80 p-6 shadow-sm"
-    >
-        <h2 class="text-2xl font-semibold text-foreground">
-            {{ t("auth.signIn") }}
-        </h2>
-        <label class="space-y-2 text-sm">
-            <span class="text-muted-foreground">{{ t("auth.email") }}</span>
-            <input
-                v-model="form.email"
-                type="email"
-                class="w-full rounded-xl border border-border bg-transparent px-4 py-2"
-            />
-        </label>
-        <label class="space-y-2 text-sm">
-            <span class="text-muted-foreground">{{ t("auth.password") }}</span>
-            <input
-                v-model="form.password"
-                type="password"
-                class="w-full rounded-xl border border-border bg-transparent px-4 py-2"
-            />
-        </label>
-        <Button class="w-full" :disabled="isLoading" @click="submit">{{
-            t("auth.signIn")
-        }}</Button>
-        <p class="text-sm text-muted-foreground">
-            {{ t("auth.noAccount") }}
-            <NuxtLink
-                to="/auth/register"
-                class="font-semibold text-emerald-600"
-            >
-                {{ t("auth.signUp") }}
-            </NuxtLink>
-        </p>
+    <section class="mx-auto max-w-md">
+        <Card class="rounded-3xl bg-card/80 shadow-sm">
+            <CardHeader>
+                <CardTitle class="text-2xl font-semibold text-foreground">
+                    {{ t("auth.signIn") }}
+                </CardTitle>
+            </CardHeader>
+            <CardContent class="space-y-6">
+                <div class="space-y-2">
+                    <Label class="text-muted-foreground">
+                        {{ t("auth.email") }}
+                    </Label>
+                    <Input v-model="form.email" type="email" />
+                </div>
+                <div class="space-y-2">
+                    <Label class="text-muted-foreground">
+                        {{ t("auth.password") }}
+                    </Label>
+                    <Input v-model="form.password" type="password" />
+                </div>
+                <Button class="w-full" :disabled="isLoading" @click="submit">
+                    {{ t("auth.signIn") }}
+                </Button>
+                <p class="text-sm text-muted-foreground">
+                    {{ t("auth.noAccount") }}
+                    <NuxtLink
+                        to="/auth/register"
+                        class="font-semibold text-emerald-600"
+                    >
+                        {{ t("auth.signUp") }}
+                    </NuxtLink>
+                </p>
+            </CardContent>
+        </Card>
     </section>
 </template>

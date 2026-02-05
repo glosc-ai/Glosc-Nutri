@@ -12,11 +12,30 @@ interface SummaryResponse {
 const { t } = useI18n();
 const session = useSessionStore();
 
+const authHeaders = computed(() =>
+    session.token ? { Authorization: `Bearer ${session.token}` } : {},
+);
+
 const { data: summary, refresh: refreshSummary } =
     await useFetch<SummaryResponse>("/api/stats/summary", {
         query: { period: "week" },
+        headers: authHeaders,
         immediate: false,
     });
+
+const trendBars = computed(() => {
+    const trends = summary.value?.trends || [];
+    if (!trends.length) return [];
+    const maxValue = Math.max(...trends.map((item) => item.value), 1);
+    return trends.map((item) => ({
+        ...item,
+        height: Math.round((item.value / maxValue) * 100),
+        label: new Date(item.date).toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric",
+        }),
+    }));
+});
 
 watch(
     () => session.isAuthenticated,
@@ -31,47 +50,98 @@ watch(
 
 <template>
     <section class="space-y-6">
-        <div class="rounded-3xl border border-border bg-card/80 p-6 shadow-sm">
-            <h2 class="text-2xl font-semibold text-foreground">
-                {{ t("recommend.title") }}
-            </h2>
-            <p class="mt-2 text-sm text-muted-foreground">
-                {{ t("recommend.insight") }}
-            </p>
-            <div class="mt-6 grid gap-4 sm:grid-cols-2">
-                <StatCard
-                    :label="t('dashboard.calories')"
-                    :value="summary?.avgCalories || 0"
-                    unit="kcal"
-                    tone="brand"
-                />
-                <StatCard
-                    :label="t('dashboard.completionRate')"
-                    :value="Math.round((summary?.completionRate || 0) * 100)"
-                    unit="%"
-                />
-            </div>
-        </div>
+        <Card class="rounded-3xl bg-card/80 shadow-sm">
+            <CardHeader>
+                <CardTitle class="text-2xl font-semibold text-foreground">
+                    {{ t("recommend.title") }}
+                </CardTitle>
+                <CardDescription>
+                    {{ t("recommend.insight") }}
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <StatCard
+                        :label="t('dashboard.calories')"
+                        :value="summary?.avgCalories || 0"
+                        unit="kcal"
+                        tone="brand"
+                    />
+                    <StatCard
+                        :label="t('dashboard.completionRate')"
+                        :value="
+                            Math.round((summary?.completionRate || 0) * 100)
+                        "
+                        unit="%"
+                    />
+                </div>
+            </CardContent>
+        </Card>
 
-        <div class="rounded-3xl border border-border bg-card/80 p-6 shadow-sm">
-            <h3 class="text-lg font-semibold text-foreground">
-                {{ t("recommend.suggestions") }}
-            </h3>
-            <div class="mt-4 grid gap-3">
+        <Card class="rounded-3xl bg-card/80 shadow-sm">
+            <CardHeader>
+                <CardTitle class="text-lg font-semibold text-foreground">
+                    {{ t("recommend.suggestions") }}
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div class="grid gap-3">
+                    <div
+                        v-for="suggestion in summary?.suggestions || []"
+                        :key="suggestion"
+                        class="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm"
+                    >
+                        {{ suggestion }}
+                    </div>
+                    <div
+                        v-if="!summary?.suggestions?.length"
+                        class="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground"
+                    >
+                        {{ t("common.loading") }}
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+
+        <Card class="rounded-3xl bg-card/80 shadow-sm">
+            <CardHeader>
+                <CardTitle class="text-lg font-semibold text-foreground">
+                    {{ t("recommend.trends") }}
+                </CardTitle>
+                <CardDescription>
+                    {{ t("recommend.trendsHint") }}
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
                 <div
-                    v-for="suggestion in summary?.suggestions || []"
-                    :key="suggestion"
-                    class="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm"
+                    v-if="trendBars.length"
+                    class="rounded-2xl border border-border bg-muted/40 p-4"
                 >
-                    {{ suggestion }}
+                    <div class="flex h-28 items-end gap-2">
+                        <div
+                            v-for="bar in trendBars"
+                            :key="bar.date"
+                            class="flex flex-1 flex-col items-center gap-2"
+                        >
+                            <div
+                                class="w-full rounded-xl bg-gradient-to-t from-emerald-500 to-cyan-400"
+                                :style="{ height: `${bar.height}%` }"
+                            />
+                            <span
+                                class="text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground"
+                            >
+                                {{ bar.label }}
+                            </span>
+                        </div>
+                    </div>
                 </div>
                 <div
-                    v-if="!summary?.suggestions?.length"
+                    v-else
                     class="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground"
                 >
-                    {{ t("common.loading") }}
+                    {{ t("recommend.trendsEmpty") }}
                 </div>
-            </div>
-        </div>
+            </CardContent>
+        </Card>
     </section>
 </template>

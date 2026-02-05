@@ -4,6 +4,8 @@ const UserSchema = new Schema(
     {
         username: { type: String, required: true, unique: true },
         email: { type: String, required: true, unique: true },
+        emailVerified: { type: Boolean, default: false },
+        emailVerifiedAt: { type: Date },
         password: { type: String, required: true },
         profile: {
             nickname: String,
@@ -29,4 +31,8 @@ const UserSchema = new Schema(
     { timestamps: true },
 );
 
-export default mongoose.models.User || mongoose.model("User", UserSchema);
+const UserModel =
+    (mongoose.models.User as mongoose.Model<any> | undefined) ||
+    mongoose.model("User", UserSchema);
+
+export default UserModel;

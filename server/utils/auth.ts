@@ -1,4 +1,4 @@
-import { createError, getHeader } from "h3";
+import { createError, getCookie, getHeader } from "h3";
 import User from "../models/User";
 import { verifyToken } from "./jwt";
 
@@ -11,11 +11,26 @@ export const sanitizeUser = (user: any) => {
 
 export const requireUser = async (event: any) => {
     const auth = getHeader(event, "authorization");
-    if (!auth?.startsWith("Bearer ")) {
+    const bearerToken = auth?.startsWith("Bearer ")
+        ? auth.slice("Bearer ".length)
+        : null;
+    const cookieToken = getCookie(event, "auth_token") || null;
+    const token = (bearerToken || cookieToken || "").trim();
+
+    if (!token) {
         throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
     }
-    const token = auth.replace("Bearer ", "");
-    const payload = verifyToken(token);
+
+    let payload: { sub: string };
+    try {
+        payload = verifyToken(token);
+    } catch {
+        throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
+    }
+
+    if (!payload?.sub) {
+        throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
+    }
     const user = await User.findById(payload.sub);
     if (!user) {
         throw createError({ statusCode: 401, statusMessage: "Unauthorized" });

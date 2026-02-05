@@ -8,6 +8,7 @@ export default defineNuxtConfig({
     vite: {
         plugins: [tailwindcss()],
     },
+    components: [{ path: "~/components/ui", pathPrefix: false }],
     modules: ["shadcn-nuxt", "@pinia/nuxt", "@nuxtjs/i18n"],
     shadcn: {
         /**
@@ -27,6 +28,12 @@ export default defineNuxtConfig({
         jwtSecret: process.env.JWT_SECRET || "dev-secret",
         mongoUri: process.env.MONGO_URI || "",
         openaiApiKey: process.env.OPENAI_API_KEY || "",
+        smtpHost: process.env.SMTP_HOST || "",
+        smtpPort: process.env.SMTP_PORT || "",
+        smtpUser: process.env.SMTP_USER || "",
+        smtpPass: process.env.SMTP_PASS || "",
+        smtpFrom: process.env.SMTP_FROM || "",
+        smtpSecure: process.env.SMTP_SECURE || "false",
         public: {
             appName: "Glosc Nutri",
         },
@@ -40,6 +47,6 @@ export default defineNuxtConfig({
             { code: "zh", iso: "zh-CN", file: "zh-CN.json", name: "简体中文" },
             { code: "en", iso: "en-US", file: "en-US.json", name: "English" },
         ],
-        vueI18n: "./i18n/i18n.config.ts",
+        vueI18n: "./i18n.config.ts",
     },
 });

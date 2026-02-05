@@ -52,6 +52,7 @@ export const useSessionStore = defineStore("session", () => {
         email: string;
         password: string;
         nickname: string;
+        code: string;
     }) => {
         const res = await $fetch<AuthResponse>("/api/auth/register", {
             method: "POST",
@@ -59,6 +60,13 @@ export const useSessionStore = defineStore("session", () => {
         });
         token.value = res.token;
         user.value = res.user;
+    };
+
+    const requestEmailCode = async (payload: { email: string }) => {
+        return await $fetch("/api/auth/request-code", {
+            method: "POST",
+            body: payload,
+        });
     };
 
     const loadProfile = async () => {
@@ -90,6 +98,7 @@ export const useSessionStore = defineStore("session", () => {
         authFetch,
         login,
         register,
+        requestEmailCode,
         loadProfile,
         updateProfile,
         logout,

@@ -10,4 +10,8 @@ const BadgeSchema = new Schema(
     { timestamps: true },
 );
 
-export default mongoose.models.Badge || mongoose.model("Badge", BadgeSchema);
+const BadgeModel =
+    (mongoose.models.Badge as mongoose.Model<any> | undefined) ||
+    mongoose.model("Badge", BadgeSchema);
+
+export default BadgeModel;

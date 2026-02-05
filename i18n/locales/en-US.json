@@ -1,7 +1,9 @@
 {
     "app": {
         "name": "Glosc Nutri",
-        "tagline": "Smart nutrition companion"
+        "tagline": "Smart nutrition companion",
+        "themeDark": "Dark mode",
+        "themeLight": "Light mode"
     },
     "nav": {
         "dashboard": "Dashboard",
@@ -29,12 +31,23 @@
         "analyze": "Analyze",
         "analyzing": "AI is thinking...",
         "adjust": "Adjust Results",
-        "confirm": "Confirm Log"
+        "confirm": "Confirm Log",
+        "mealType": "Meal Type",
+        "summary": "Nutrition Summary"
     },
     "recommend": {
         "title": "Smart Recommendations",
         "insight": "Nutrition Gap Insights",
-        "suggestions": "Next Meal Suggestions"
+        "suggestions": "Next Meal Suggestions",
+        "trends": "Weekly Trend",
+        "trendsHint": "Average calories per log over the last 7 days",
+        "trendsEmpty": "Log meals to unlock trend insights"
+    },
+    "meals": {
+        "breakfast": "Breakfast",
+        "lunch": "Lunch",
+        "dinner": "Dinner",
+        "snack": "Snack"
     },
     "profile": {
         "title": "Profile",
@@ -46,16 +59,53 @@
         "age": "Age",
         "height": "Height",
         "weight": "Weight",
-        "activity": "Activity"
+        "activity": "Activity",
+        "loginDescription": "Access your saved data and personalized recommendations.",
+        "registerDescription": "Create a new account to start your health journey today.",
+        "personalInfo": "Personal Information",
+        "personalInfoDesc": "Update your personal details and physical metrics.",
+        "nicknamePlaceholder": "Enter your nickname",
+        "genders": {
+            "male": "Male",
+            "female": "Female",
+            "other": "Other"
+        },
+        "ageUnit": "Age",
+        "heightUnit": "cm",
+        "weightUnit": "kg",
+        "activityLevels": {
+            "sedentary": "Sedentary (Little to no exercise)",
+            "light": "Light (Light exercise 1-3 days/week)",
+            "moderate": "Moderate (Moderate exercise 3-5 days/week)",
+            "active": "Active (Hard exercise 6-7 days/week)",
+            "extreme": "Extreme (Very hard exercise & physical job)"
+        },
+        "accountStatus": "Account Status",
+        "accountStatusDesc": "Manage your session and data.",
+        "proTip": "Pro Tip",
+        "proTipDesc": "Keeping your metrics updated helps us calculate your daily caloric needs more accurately."
     },
     "auth": {
         "email": "Email",
         "password": "Password",
         "nickname": "Nickname",
+        "code": "Verification code",
+        "sendCode": "Send code",
         "signIn": "Sign in",
         "signUp": "Sign up",
         "haveAccount": "Already have an account?",
         "noAccount": "New here?"
+    },
+    "history": {
+        "title": "History",
+        "date": "Date",
+        "items": "Items",
+        "actions": "Actions",
+        "delete": "Delete",
+        "editRecord": "Edit Record",
+        "deleteConfirm": "Are you sure you want to delete this record?",
+        "noRecords": "No records",
+        "details": "Details"
     },
     "common": {
         "save": "Save",
