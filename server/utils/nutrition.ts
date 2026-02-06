@@ -3,15 +3,23 @@ interface NutritionItem {
     protein: number;
     fat: number;
     carbs: number;
+    weight?: number;
 }
 
 export const summarizeItems = (items: NutritionItem[]) => {
     return items.reduce(
         (acc, item) => {
-            acc.calories += item.calories || 0;
-            acc.protein += item.protein || 0;
-            acc.fat += item.fat || 0;
-            acc.carbs += item.carbs || 0;
+            const rawWeight = (item as any)?.weight;
+            const hasWeight =
+                typeof rawWeight === "number" && Number.isFinite(rawWeight);
+            // Assumption: per-item nutrition values are per 100g when weight is present.
+            // Backward compatible: if weight is missing, use multiplier=1.
+            const multiplier = hasWeight ? Math.max(0, rawWeight) / 100 : 1;
+
+            acc.calories += (item.calories || 0) * multiplier;
+            acc.protein += (item.protein || 0) * multiplier;
+            acc.fat += (item.fat || 0) * multiplier;
+            acc.carbs += (item.carbs || 0) * multiplier;
             return acc;
         },
         { calories: 0, protein: 0, fat: 0, carbs: 0 },

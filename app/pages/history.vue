@@ -37,6 +37,13 @@ const { data: logs, refresh } = await useFetch<any[]>("/api/logs/history");
 const editingLog = ref<any>(null);
 const isDialogOpen = ref(false);
 
+const mealOptions = computed(() => [
+    { value: "breakfast", label: t("meals.breakfast") },
+    { value: "lunch", label: t("meals.lunch") },
+    { value: "dinner", label: t("meals.dinner") },
+    { value: "snack", label: t("meals.snack") },
+]);
+
 function onEdit(log: any) {
     // Deep copy to avoid mutating the list directly while editing
     editingLog.value = JSON.parse(JSON.stringify(log));
@@ -91,7 +98,7 @@ function formatLogDate(dateStr: string) {
                         <TableHead>{{ t("record.mealType") }}</TableHead>
                         <TableHead>{{ t("history.items") }}</TableHead>
                         <TableHead>{{ t("dashboard.calories") }}</TableHead>
-                        <TableHead class="w-[70px]"></TableHead>
+                        <TableHead class="w-17.5"></TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -148,9 +155,7 @@ function formatLogDate(dateStr: string) {
         </div>
 
         <Dialog :open="isDialogOpen" @update:open="isDialogOpen = $event">
-            <DialogContent
-                class="sm:max-w-[500px] max-h-[85vh] overflow-y-auto"
-            >
+            <DialogContent class="sm:max-w-125 max-h-[85vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>{{ t("history.editRecord") }}</DialogTitle>
                 </DialogHeader>
@@ -163,7 +168,19 @@ function formatLogDate(dateStr: string) {
                         }}</Label>
                         <div class="col-span-3">
                             <!-- Ideally a select, but input works for allowing modifications if not strict -->
-                            <Input id="type" v-model="editingLog.type" />
+                            <!-- <Input id="type" v-model="editingLog.type" /> -->
+                            <NativeSelect
+                                v-model="editingLog.type"
+                                class="w-full"
+                            >
+                                <NativeSelectOption
+                                    v-for="option in mealOptions"
+                                    :key="option.value"
+                                    :value="option.value"
+                                >
+                                    {{ option.label }}
+                                </NativeSelectOption>
+                            </NativeSelect>
                         </div>
                     </div>
 

@@ -23,7 +23,7 @@ const progress = computed(() => Math.min(100, Math.max(0, props.value)));
                 cx="60"
                 cy="60"
                 r="50"
-                class="fill-none stroke-[color:var(--brand)]"
+                class="fill-none stroke-brand"
                 stroke-width="12"
                 stroke-linecap="round"
                 :stroke-dasharray="2 * Math.PI * 50"

@@ -28,6 +28,7 @@
         "title": "拍照记录",
         "subtitle": "上传食物照片，AI 自动识别",
         "upload": "上传图片",
+        "takePhoto": "拍照",
         "analyze": "开始识别",
         "analyzing": "AI 思考中...",
         "adjust": "调整结果",

@@ -51,16 +51,21 @@ const themeLabel = computed(() =>
                 class="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-10"
             >
                 <div class="flex flex-col">
-                    <p
-                        class="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/80"
+                    <nuxt-link
+                        to="/"
+                        class="text-sm font-medium text-muted-foreground hover:text-foreground"
                     >
-                        {{ t("app.tagline") }}
-                    </p>
-                    <h1
-                        class="font-display -mt-0.5 text-2xl font-semibold tracking-tight text-foreground md:text-3xl"
-                    >
-                        {{ runtimeConfig.public.appName }}
-                    </h1>
+                        <p
+                            class="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/80"
+                        >
+                            {{ t("app.tagline") }}
+                        </p>
+                        <h1
+                            class="font-display -mt-0.5 text-2xl font-semibold tracking-tight text-foreground md:text-3xl"
+                        >
+                            {{ runtimeConfig.public.appName }}
+                        </h1>
+                    </nuxt-link>
                 </div>
 
                 <div class="flex items-center gap-2">

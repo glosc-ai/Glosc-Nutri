@@ -1,5 +1,7 @@
+import { createError, readBody } from "h3";
 import FoodLog from "~~/server/models/FoodLog";
 import { requireUser } from "~~/server/utils/auth";
+import { summarizeItems } from "~~/server/utils/nutrition";
 import { z } from "zod";
 
 const updateSchema = z.object({
@@ -9,6 +11,7 @@ const updateSchema = z.object({
             z.object({
                 name: z.string(),
                 servingSize: z.string().optional(),
+                weight: z.number().optional(),
                 calories: z.number(),
                 protein: z.number(),
                 fat: z.number(),
@@ -36,20 +39,11 @@ export default defineEventHandler(async (event) => {
     const updateData = result.data;
 
     // Recalculate totals if items changed
-    let totalNutrition = undefined;
-    if (updateData.items) {
-        totalNutrition = updateData.items.reduce(
-            (acc, item) => ({
-                calories: acc.calories + (item.calories || 0),
-                protein: acc.protein + (item.protein || 0),
-                fat: acc.fat + (item.fat || 0),
-                carbs: acc.carbs + (item.carbs || 0),
-            }),
-            { calories: 0, protein: 0, fat: 0, carbs: 0 },
-        );
-    }
+    const totalNutrition = updateData.items
+        ? summarizeItems(updateData.items as any)
+        : undefined;
 
-    const updatedLog = await FoodLog.findOneAndUpdate(
+    const updatedLog = await (FoodLog as any).findOneAndUpdate(
         { _id: id, userId: user._id },
         {
             ...updateData,

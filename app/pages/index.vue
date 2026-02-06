@@ -209,9 +209,7 @@ const formatMeal = (type: string) =>
                         <NutritionRing :value="healthScore" size="lg" />
                         <p
                             class="mt-2 text-sm font-medium text-muted-foreground"
-                        >
-                            {{ t("dashboard.healthScore") }}
-                        </p>
+                        ></p>
                     </div>
                 </div>
             </CardContent>

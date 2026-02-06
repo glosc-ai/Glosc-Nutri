@@ -8,6 +8,7 @@ interface VisionItem {
     protein: number;
     fat: number;
     carbs: number;
+    weight: number;
 }
 
 interface VisionResponse {
@@ -20,12 +21,15 @@ interface VisionResponse {
 
 type MealType = "breakfast" | "lunch" | "dinner" | "snack";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const session = useSessionStore();
 const router = useRouter();
 
 const fileInput = ref<HTMLInputElement | null>(null);
+const cameraInput = ref<HTMLInputElement | null>(null);
+const selectedFile = ref<File | null>(null);
 const previewUrl = ref<string | null>(null);
+const isDragOver = ref(false);
 const isLoading = ref(false);
 const analysis = ref<VisionResponse["data"] | null>(null);
 const mealType = ref<MealType>("lunch");
@@ -41,25 +45,85 @@ const analysisTotals = computed(() => {
     if (!analysis.value) return null;
     return analysis.value.items.reduce(
         (acc, item) => {
-            acc.calories += item.calories || 0;
-            acc.protein += item.protein || 0;
-            acc.fat += item.fat || 0;
-            acc.carbs += item.carbs || 0;
+            // Assumption: per-item nutrition values are per 100g.
+            const multiplier =
+                typeof item.weight === "number" && Number.isFinite(item.weight)
+                    ? Math.max(0, item.weight) / 100
+                    : 1;
+            acc.calories += (item.calories || 0) * multiplier;
+            acc.protein += (item.protein || 0) * multiplier;
+            acc.fat += (item.fat || 0) * multiplier;
+            acc.carbs += (item.carbs || 0) * multiplier;
             return acc;
         },
         { calories: 0, protein: 0, fat: 0, carbs: 0 },
     );
 });
 
+const formatTotals = (totals: {
+    calories: number;
+    protein: number;
+    fat: number;
+    carbs: number;
+}) => ({
+    calories: Math.round(totals.calories),
+    protein: Math.round(totals.protein * 10) / 10,
+    fat: Math.round(totals.fat * 10) / 10,
+    carbs: Math.round(totals.carbs * 10) / 10,
+});
+
+const formattedAnalysisTotals = computed(() =>
+    analysisTotals.value ? formatTotals(analysisTotals.value) : null,
+);
+
 const pickFile = () => {
     fileInput.value?.click();
+};
+
+const pickCamera = () => {
+    cameraInput.value?.click();
+};
+
+const clearPreviewUrl = () => {
+    if (previewUrl.value) {
+        URL.revokeObjectURL(previewUrl.value);
+    }
+    previewUrl.value = null;
+};
+
+const setSelectedFile = (file: File) => {
+    if (!file.type?.startsWith("image/")) return;
+    selectedFile.value = file;
+    clearPreviewUrl();
+    previewUrl.value = URL.createObjectURL(file);
+    analysis.value = null;
 };
 
 const onFileChange = (event: Event) => {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    previewUrl.value = URL.createObjectURL(file);
-    analysis.value = null;
+    setSelectedFile(file);
+};
+
+const onCameraChange = (event: Event) => {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    setSelectedFile(file);
+};
+
+const onDragOver = () => {
+    isDragOver.value = true;
+};
+
+const onDragLeave = () => {
+    isDragOver.value = false;
+};
+
+const onDrop = (event: DragEvent) => {
+    isDragOver.value = false;
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    setSelectedFile(file);
 };
 
 const toBase64 = (file: File) =>
@@ -75,7 +139,7 @@ const analyze = async () => {
         await router.push("/auth/login");
         return;
     }
-    const file = fileInput.value?.files?.[0];
+    const file = selectedFile.value;
     if (!file) return;
     isLoading.value = true;
     try {
@@ -84,7 +148,7 @@ const analyze = async () => {
             "/api/vision/analyze",
             {
                 method: "POST",
-                body: { image },
+                body: { image, locale: locale.value },
             },
         );
         analysis.value = res.data;
@@ -108,11 +172,19 @@ const confirmLog = async () => {
         },
     });
     analysis.value = null;
-    previewUrl.value = null;
+    selectedFile.value = null;
+    clearPreviewUrl();
     if (fileInput.value) {
         fileInput.value.value = "";
     }
+    if (cameraInput.value) {
+        cameraInput.value.value = "";
+    }
 };
+
+onBeforeUnmount(() => {
+    clearPreviewUrl();
+});
 </script>
 
 <template>
@@ -130,6 +202,12 @@ const confirmLog = async () => {
                 <div class="flex flex-col items-center justify-center gap-4">
                     <div
                         class="flex h-48 w-full max-w-md items-center justify-center rounded-2xl border border-dashed border-border bg-muted/30"
+                        :class="
+                            isDragOver ? 'ring-2 ring-ring bg-muted/40' : ''
+                        "
+                        @dragover.prevent="onDragOver"
+                        @dragleave.prevent="onDragLeave"
+                        @drop.prevent="onDrop"
                     >
                         <img
                             v-if="previewUrl"
@@ -154,11 +232,22 @@ const confirmLog = async () => {
                         class="hidden"
                         @change="onFileChange"
                     />
+                    <input
+                        ref="cameraInput"
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        class="hidden"
+                        @change="onCameraChange"
+                    />
                     <div
                         class="flex flex-wrap items-center justify-center gap-3"
                     >
                         <Button variant="outline" @click="pickFile">
                             {{ t("record.upload") }}
+                        </Button>
+                        <Button variant="outline" @click="pickCamera">
+                            {{ t("record.takePhoto") }}
                         </Button>
                         <Button
                             :disabled="!previewUrl || isLoading"
@@ -257,8 +346,8 @@ const confirmLog = async () => {
                             <div>
                                 <p class="font-semibold text-foreground">
                                     {{
-                                        analysisTotals
-                                            ? `${analysisTotals.calories} kcal`
+                                        formattedAnalysisTotals
+                                            ? `${formattedAnalysisTotals.calories} kcal`
                                             : "--"
                                     }}
                                 </p>
@@ -269,8 +358,8 @@ const confirmLog = async () => {
                             <div>
                                 <p class="font-semibold text-foreground">
                                     {{
-                                        analysisTotals
-                                            ? `P ${analysisTotals.protein}g`
+                                        formattedAnalysisTotals
+                                            ? `P ${formattedAnalysisTotals.protein}g`
                                             : "--"
                                     }}
                                 </p>
@@ -281,8 +370,8 @@ const confirmLog = async () => {
                             <div>
                                 <p class="font-semibold text-foreground">
                                     {{
-                                        analysisTotals
-                                            ? `C ${analysisTotals.carbs}g`
+                                        formattedAnalysisTotals
+                                            ? `C ${formattedAnalysisTotals.carbs}g`
                                             : "--"
                                     }}
                                 </p>
@@ -293,8 +382,8 @@ const confirmLog = async () => {
                             <div>
                                 <p class="font-semibold text-foreground">
                                     {{
-                                        analysisTotals
-                                            ? `F ${analysisTotals.fat}g`
+                                        formattedAnalysisTotals
+                                            ? `F ${formattedAnalysisTotals.fat}g`
                                             : "--"
                                     }}
                                 </p>

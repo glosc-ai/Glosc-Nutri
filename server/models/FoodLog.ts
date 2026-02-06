@@ -13,6 +13,7 @@ const FoodLogSchema = new Schema(
             {
                 name: String,
                 servingSize: String,
+                weight: Number,
                 calories: Number,
                 protein: Number,
                 fat: Number,

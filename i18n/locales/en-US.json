@@ -28,6 +28,7 @@
         "title": "Photo Log",
         "subtitle": "Upload a food photo, AI will analyze",
         "upload": "Upload Image",
+        "takePhoto": "Take Photo",
         "analyze": "Analyze",
         "analyzing": "AI is thinking...",
         "adjust": "Adjust Results",

@@ -33,13 +33,11 @@ defineProps<Props>();
                 <span
                     class="text-sm font-semibold text-emerald-600 dark:text-emerald-300"
                 >
-                    {{
-                        items.reduce((sum, item) => sum + item.calories, 0)
-                    }}
+                    {{ items.reduce((sum, item) => sum + item.calories, 0) }}
                     kcal
                 </span>
             </div>
-            <div class="mt-3 space-y-2">
+            <div class="mt-3 space-y-2 max-h-50 overflow-y-auto">
                 <div
                     v-for="item in items"
                     :key="item.name"

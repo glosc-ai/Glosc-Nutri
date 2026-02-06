@@ -3,23 +3,45 @@ import StatCard from "@/components/shared/StatCard.vue";
 
 interface SummaryResponse {
     period: string;
-    avgCalories: number;
+    totalCalories: number;
+    avgCalories?: number;
     completionRate: number;
     trends: { date: string; value: number }[];
     suggestions?: string[];
+    balance?: {
+        weeklyIntakeCalories: number;
+        weeklyBurnCalories?: number;
+        netCalories?: number;
+        status: "deficit" | "balanced" | "surplus" | "unknown";
+        message: string;
+    };
+    ai?: {
+        nutritionBalance: string;
+        nextMeal: {
+            title: string;
+            items: { name: string; serving?: string }[];
+            reason: string;
+        };
+    };
 }
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const session = useSessionStore();
 
-const authHeaders = computed(() =>
-    session.token ? { Authorization: `Bearer ${session.token}` } : {},
-);
+const requestHeaders = computed<Record<string, string>>(() => {
+    const headers: Record<string, string> = {
+        "Accept-Language": locale.value,
+    };
+    if (session.token) {
+        headers.Authorization = `Bearer ${session.token}`;
+    }
+    return headers;
+});
 
 const { data: summary, refresh: refreshSummary } =
     await useFetch<SummaryResponse>("/api/stats/summary", {
         query: { period: "week" },
-        headers: authHeaders,
+        headers: requestHeaders,
         immediate: false,
     });
 
@@ -63,7 +85,9 @@ watch(
                 <div class="grid gap-4 sm:grid-cols-2">
                     <StatCard
                         :label="t('dashboard.calories')"
-                        :value="summary?.avgCalories || 0"
+                        :value="
+                            summary?.totalCalories ?? summary?.avgCalories ?? 0
+                        "
                         unit="kcal"
                         tone="brand"
                     />
