@@ -8,8 +8,9 @@ export default defineNuxtConfig({
     vite: {
         plugins: [tailwindcss()],
     },
+    ssr: true,
     components: [{ path: "~/components/ui", pathPrefix: false }],
-    modules: ["shadcn-nuxt", "@pinia/nuxt", "@nuxtjs/i18n"],
+    modules: ["shadcn-nuxt", "@pinia/nuxt", "@nuxtjs/i18n", "@nuxtjs/seo"],
     shadcn: {
         /**
          * Prefix for all the imported component.
@@ -48,5 +49,9 @@ export default defineNuxtConfig({
             { code: "en", iso: "en-US", file: "en-US.json", name: "English" },
         ],
         vueI18n: "./i18n.config.ts",
+    },
+    site: {
+        url: "https://nutri.gloscai.com",
+        name: "Glosc Nutri",
     },
 });

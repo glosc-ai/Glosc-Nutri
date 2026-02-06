@@ -1,4 +1,7 @@
 <script setup lang="ts">
+definePageMeta({
+    middleware: "auth",
+});
 import StatCard from "@/components/shared/StatCard.vue";
 
 interface SummaryResponse {

@@ -1,7 +1,11 @@
 <script setup lang="ts">
+definePageMeta({
+    middleware: "auth",
+});
 import {
     Activity,
     Calendar,
+    CreditCard,
     Dna,
     LogIn,
     LogOut,
@@ -298,6 +302,31 @@ onMounted(() => {
 
                 <!-- Actions Card -->
                 <div class="space-y-6">
+                    <Card class="border-border/50 bg-card/50 shadow-sm">
+                        <CardHeader>
+                            <CardTitle class="flex items-center gap-2">
+                                <CreditCard class="size-4 text-brand" />
+                                {{ t("profile.billing") }}
+                            </CardTitle>
+                            <CardDescription>
+                                {{ t("profile.billingDesc") }}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent class="grid gap-3">
+                            <Button as-child class="w-full" size="lg">
+                                <NuxtLink to="/pay">
+                                    {{ t("profile.billingCta") }}
+                                </NuxtLink>
+                            </Button>
+                            <span
+                                variant="outline"
+                                class="text-[12px] cursor-pointer text-destructive text-right hover:underline"
+                            >
+                                {{ t("profile.billingUnsubscribe") }}
+                            </span>
+                        </CardContent>
+                    </Card>
+
                     <Card
                         class="border-border/50 bg-brand/5 shadow-none border-0"
                     >

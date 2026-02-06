@@ -1,4 +1,7 @@
 <script setup lang="ts">
+definePageMeta({
+    middleware: "auth",
+});
 import { UploadCloud } from "lucide-vue-next";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -288,7 +291,13 @@ onBeforeUnmount(() => {
                                 <p class="text-xs text-muted-foreground">
                                     {{ item.calories }} kcal · P
                                     {{ item.protein }}g · C {{ item.carbs }}g ·
-                                    F {{ item.fat }}g
+                                    F {{ item.fat }}g ·
+                                    {{
+                                        typeof item.weight === "number" &&
+                                        Number.isFinite(item.weight)
+                                            ? `${item.weight}g`
+                                            : "100g"
+                                    }}
                                 </p>
                             </div>
                             <Button size="sm" variant="ghost">{{

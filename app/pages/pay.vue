@@ -1,0 +1,299 @@
+<script setup lang="ts">
+import {
+    Check,
+    ShieldCheck,
+    Sparkles,
+    Zap,
+    Star,
+    Crown,
+    CreditCard,
+    QrCode,
+    Smartphone,
+} from "lucide-vue-next";
+
+const { t } = useI18n();
+
+const isDialogOpen = ref(false);
+const selectedPlan = ref("continuous");
+
+const plans = computed(() => [
+    {
+        id: "continuous",
+        key: "continuous",
+        icon: Zap,
+        popular: true,
+    },
+    {
+        id: "monthly",
+        key: "monthly",
+        icon: Star,
+        popular: false,
+    },
+    {
+        id: "annual",
+        key: "annual",
+        icon: Crown,
+        popular: false,
+    },
+]);
+
+const features = computed(() => [
+    "pay.feature1",
+    "pay.feature2",
+    "pay.feature3",
+    "pay.feature4",
+]);
+</script>
+
+<template>
+    <div class="mx-auto max-w-6xl py-12 px-4 sm:px-6 lg:py-16">
+        <!-- Header -->
+        <div class="mb-16 text-center space-y-4">
+            <div
+                class="inline-flex items-center justify-center rounded-full bg-brand/10 px-3 py-1 text-xs font-medium text-brand ring-1 ring-inset ring-brand/20"
+            >
+                <Sparkles class="mr-1.5 size-3.5" />
+                Pro Membership
+            </div>
+            <h2
+                class="text-4xl font-bold tracking-tight text-foreground sm:text-5xl"
+            >
+                {{ t("pay.title") }}
+            </h2>
+            <p class="text-lg text-muted-foreground max-w-2xl mx-auto">
+                {{ t("pay.subtitle") }}
+            </p>
+        </div>
+
+        <!-- Pricing Cards -->
+        <div class="grid gap-8 lg:grid-cols-3 items-stretch relative mb-16">
+            <template v-for="plan in plans" :key="plan.id">
+                <Card
+                    class="relative flex flex-col overflow-hidden border-2 transition-all duration-300 cursor-pointer hover:shadow-xl group"
+                    :class="[
+                        selectedPlan === plan.id
+                            ? 'border-brand bg-brand/5 shadow-brand/10 scale-105 z-10'
+                            : 'border-border/50 bg-card/50 hover:border-brand/50 hover:bg-card',
+                    ]"
+                    @click="selectedPlan = plan.id"
+                >
+                    <!-- Popular Badge -->
+                    <div
+                        v-if="plan.popular"
+                        class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-brand to-transparent"
+                    />
+                    <div v-if="plan.popular" class="absolute top-4 right-4">
+                        <span
+                            class="inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-medium text-brand ring-1 ring-inset ring-brand/20"
+                        >
+                            Most Popular
+                        </span>
+                    </div>
+
+                    <CardHeader>
+                        <div
+                            class="mb-4 flex size-12 items-center justify-center rounded-2xl transition-colors"
+                            :class="
+                                selectedPlan === plan.id
+                                    ? 'bg-brand text-brand-foreground shadow-lg shadow-brand/20'
+                                    : 'bg-muted text-muted-foreground group-hover:bg-brand/10 group-hover:text-brand'
+                            "
+                        >
+                            <component :is="plan.icon" class="size-6" />
+                        </div>
+                        <CardTitle class="text-xl">
+                            {{ t(`pay.${plan.key}.title`) }}
+                        </CardTitle>
+                        <CardDescription>
+                            {{ t(`pay.${plan.key}.desc`) }}
+                        </CardDescription>
+                    </CardHeader>
+
+                    <CardContent class="flex-1">
+                        <div class="flex items-baseline gap-1 mt-2 mb-6">
+                            <span
+                                class="text-4xl font-bold tracking-tight text-foreground"
+                            >
+                                {{ t(`pay.${plan.key}.price`) }}
+                            </span>
+                            <span
+                                class="text-sm font-semibold text-muted-foreground"
+                            >
+                                {{ t(`pay.${plan.key}.period`) }}
+                            </span>
+                        </div>
+                    </CardContent>
+
+                    <CardFooter>
+                        <Button
+                            class="w-full h-12 text-base font-semibold rounded-xl transition-all"
+                            :variant="
+                                selectedPlan === plan.id ? 'default' : 'outline'
+                            "
+                            :class="
+                                selectedPlan === plan.id
+                                    ? 'shadow-lg shadow-brand/20'
+                                    : ''
+                            "
+                            @click.stop="
+                                selectedPlan = plan.id;
+                                isDialogOpen = true;
+                            "
+                        >
+                            {{
+                                selectedPlan === plan.id
+                                    ? t("pay.cta")
+                                    : "Choose Plan"
+                            }}
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </template>
+        </div>
+
+        <!-- Features & Trust -->
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <Card class="bg-muted/30 border-none shadow-none">
+                <CardHeader>
+                    <CardTitle class="flex items-center gap-2">
+                        <Sparkles class="size-5 text-brand" />
+                        {{ t("pay.featureTitle") }}
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <ul class="grid gap-4 sm:grid-cols-2">
+                        <li
+                            v-for="feature in features"
+                            :key="feature"
+                            class="flex items-start gap-3 text-sm"
+                        >
+                            <div
+                                class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-green-600"
+                            >
+                                <Check class="size-3" />
+                            </div>
+                            <span class="text-foreground/80">{{
+                                t(feature)
+                            }}</span>
+                        </li>
+                    </ul>
+                </CardContent>
+            </Card>
+
+            <div class="space-y-6 text-center lg:text-left px-4">
+                <div
+                    class="flex items-center justify-center lg:justify-start gap-2 text-brand font-medium"
+                >
+                    <ShieldCheck class="size-5" />
+                    <span>{{ t("pay.secureBadge") }}</span>
+                </div>
+                <h3 class="text-2xl font-bold">{{ t("pay.trialTitle") }}</h3>
+                <p class="text-muted-foreground">
+                    {{ t("pay.trialDesc") }}
+                </p>
+                <Button
+                    variant="link"
+                    class="px-0 text-muted-foreground hover:text-foreground"
+                    as-child
+                >
+                    <NuxtLink to="/profile">{{ t("pay.back") }}</NuxtLink>
+                </Button>
+            </div>
+        </div>
+
+        <!-- Payment Dialog -->
+        <Dialog :open="isDialogOpen" @update:open="isDialogOpen = $event">
+            <DialogContent class="sm:max-w-md p-0 overflow-hidden gap-0">
+                <DialogHeader class="p-6 pb-2">
+                    <DialogTitle class="text-xl text-center">{{
+                        t("pay.paymentTitle")
+                    }}</DialogTitle>
+                </DialogHeader>
+
+                <div
+                    class="px-6 py-4 flex flex-col items-center border-b border-border/50"
+                >
+                    <span class="text-sm text-muted-foreground">{{
+                        t("pay.total")
+                    }}</span>
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span class="text-3xl font-bold text-foreground">
+                            {{ t(`pay.${selectedPlan}.price`) }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Payment Methods -->
+                    <div class="flex gap-3">
+                        <div
+                            class="flex-1 flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-[#1677FF] text-[#1677FF] cursor-pointer transition-all relative"
+                        >
+                            <span class="font-bold">{{ t("pay.alipay") }}</span>
+                            <!-- Recommended Badge -->
+                            <div
+                                class="absolute -top-2.5 -right-2.5 bg-[#FF5722] text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-sm"
+                            >
+                                Hot
+                            </div>
+                        </div>
+                        <!-- <div
+                            class="flex-1 flex items-center justify-center gap-2 p-3 rounded-lg border border-border/50 bg-muted/50 text-muted-foreground/50 cursor-not-allowed"
+                        >
+                            <span class="font-medium">{{
+                                t("pay.wechat")
+                            }}</span>
+                        </div> -->
+                    </div>
+
+                    <!-- QR Code Area -->
+                    <div
+                        class="flex flex-col items-center justify-center p-6 rounded-xl shadow-sm border border-border/50"
+                    >
+                        <div class="relative group cursor-none">
+                            <!-- QR Container -->
+                            <div
+                                class="size-48 rounded-lg p-1 border border-border/10"
+                            >
+                                <div
+                                    class="size-full flex items-center justify-center overflow-hidden rounded relative"
+                                >
+                                    <QrCode
+                                        class="size-full text-foreground/80"
+                                        :stroke-width="1"
+                                    />
+                                    <!-- Alipay Logo in center -->
+                                    <div
+                                        class="absolute inset-0 flex items-center justify-center"
+                                    >
+                                        <div
+                                            class="size-10 bg-white rounded-lg flex items-center justify-center shadow-sm border border-border/10"
+                                        >
+                                            <span
+                                                class="text-[#1677FF] font-bold text-xl"
+                                                >支</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="mt-4 flex items-center gap-2 text-sm text-muted-foreground"
+                        >
+                            <Smartphone class="size-4" />
+                            <span>{{ t("pay.scanToPay") }}</span>
+                        </div>
+                    </div>
+
+                    <div
+                        class="flex items-center justify-center gap-2 text-xs text-muted-foreground"
+                    >
+                        <ShieldCheck class="size-3 text-green-500" />
+                        <span>{{ t("pay.secure") }}</span>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    </div>
+</template>

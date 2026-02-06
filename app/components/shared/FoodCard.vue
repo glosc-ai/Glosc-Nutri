@@ -5,6 +5,7 @@ interface Item {
     protein: number;
     fat: number;
     carbs: number;
+    weight?: number;
 }
 
 interface Props {
@@ -48,7 +49,7 @@ defineProps<Props>();
                     }}</span>
                     <span class="text-xs text-muted-foreground">
                         P {{ item.protein }}g · C {{ item.carbs }}g · F
-                        {{ item.fat }}g
+                        {{ item.fat }}g · {{ item.weight ?? 100 }}g
                     </span>
                 </div>
             </div>

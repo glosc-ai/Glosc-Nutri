@@ -9,7 +9,8 @@
         "dashboard": "Dashboard",
         "record": "Record",
         "recommend": "Recommend",
-        "profile": "Profile"
+        "profile": "Profile",
+        "pay": "Billing"
     },
     "dashboard": {
         "title": "Today Dashboard",
@@ -23,6 +24,19 @@
         "recentLogs": "Recent Logs",
         "emptyLogs": "No logs yet today",
         "viewMore": "View details"
+    },
+    "home": {
+        "title": "Start eating smarter today",
+        "subtitle": "Photo logging, nutrition breakdown, a health score, and personalized suggestions.",
+        "ctaDashboard": "Go to dashboard",
+        "ctaLogin": "Sign in",
+        "ctaRegister": "Sign up",
+        "ctaRecord": "Start logging",
+        "ctaRecommend": "View recommendations",
+        "featureRecordTitle": "Fast logging",
+        "featureRecordDesc": "Upload a photo or enter items manually in seconds.",
+        "featureRecommendTitle": "Smart suggestions",
+        "featureRecommendDesc": "Get next-meal ideas based on your nutrition gaps."
     },
     "record": {
         "title": "Photo Log",
@@ -83,8 +97,43 @@
         },
         "accountStatus": "Account Status",
         "accountStatusDesc": "Manage your session and data.",
+        "billing": "Subscription & Billing",
+        "billingDesc": "Manage monthly subscription (UI placeholder, no payment API).",
+        "billingCta": "View monthly plan",
+        "billingUnsubscribe": "Cancel Subscription",
         "proTip": "Pro Tip",
         "proTipDesc": "Keeping your metrics updated helps us calculate your daily caloric needs more accurately."
+    },
+    "pay": {
+        "title": "Payment",
+        "subtitle": "Monthly subscription (UI only, no payment API)",
+        "planTitle": "Monthly Plan",
+        "planDesc": "Unlock a more complete tracking and analysis experience.",
+        "monthly": "Billed monthly",
+        "price": "$2.99 / month",
+        "note": "Cancel anytime",
+        "includes": "What’s included",
+        "feature1": "More detailed trends and history stats",
+        "feature2": "Richer recommendations and insights",
+        "feature3": "Early access to new features",
+        "actionTitle": "Subscribe",
+        "actionDesc": "This button shows a placeholder message.",
+        "cta": "Subscribe (monthly)",
+        "back": "Back to profile",
+        "dialogTitle": "Payment not implemented",
+        "dialogBody": "The payment API is not implemented yet. This page is a front-end placeholder.",
+        "dialogClose": "Got it",
+        "paymentTitle": "Checkout",
+        "paymentMethod": "Select Payment Method",
+        "alipay": "Alipay",
+        "wechat": "WeChat Pay",
+        "scanToPay": "Scan with Alipay",
+        "waiting": "Waiting for payment...",
+        "secure": "Secure Payment",
+        "total": "Total",
+        "secureBadge": "100% Secure Payment",
+        "trialTitle": "Risk-free trial",
+        "trialDesc": "Cancel your subscription at any time with a single click from your profile page. No questions asked."
     },
     "auth": {
         "email": "Email",

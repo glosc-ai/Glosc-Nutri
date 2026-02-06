@@ -1,7 +1,7 @@
 type ThemeMode = "light" | "dark";
 
 export const useTheme = () => {
-    const theme = useState<ThemeMode>("theme", () => "light");
+    const theme = useState<ThemeMode>("theme", () => "dark");
     const hydrated = ref(false);
 
     const applyTheme = (value: ThemeMode) => {

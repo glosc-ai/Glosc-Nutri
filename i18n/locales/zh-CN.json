@@ -9,7 +9,8 @@
         "dashboard": "首页",
         "record": "记录",
         "recommend": "推荐",
-        "profile": "我的"
+        "profile": "我的",
+        "pay": "订阅"
     },
     "dashboard": {
         "title": "今日仪表盘",
@@ -23,6 +24,66 @@
         "recentLogs": "最近记录",
         "emptyLogs": "今天还没有记录",
         "viewMore": "查看详情"
+    },
+    "home": {
+        "title": "智能饮食，\n从这一餐开始",
+        "subtitle": "Glosc Nutri 采用先进的 AI 视觉识别技术，只需拍照即可分析食物热量与营养成分，为您提供个性化的健康建议。",
+        "ctaDashboard": "进入仪表盘",
+        "ctaLogin": "登录",
+        "ctaRegister": "注册",
+        "ctaRecord": "开始记录",
+        "ctaRecommend": "查看推荐",
+        "featureRecordTitle": "AI 拍照识别",
+        "featureRecordDesc": "无需手动输入，拍照即可自动识别食物种类与分量，精准计算卡路里。",
+        "featureRecommendTitle": "智能建议",
+        "featureRecommendDesc": "基于你的记录，给出下一餐更合适的选择。",
+        "featAnalysisTitle": "营养深度分析",
+        "featAnalysisDesc": "不仅仅是热量，更关注蛋白质、碳水、脂肪的均衡摄入，生成多维营养报告。",
+        "featTrackingTitle": "数据追踪",
+        "featTrackingDesc": "长期记录体重与饮食变化，可视化图表助您掌控健康趋势。"
+    },
+    "pay": {
+        "title": "升级 Pro 会员",
+        "subtitle": "解锁全部高级功能，开启您的健康饮食之旅",
+        "continuous": {
+            "title": "连续包月",
+            "price": "¥5",
+            "period": "/首月",
+            "desc": "次月起 ¥30/月，可随时取消"
+        },
+        "monthly": {
+            "title": "按月付费",
+            "price": "¥30",
+            "period": "/月",
+            "desc": "灵活订阅，随心享用"
+        },
+        "annual": {
+            "title": "按年付费",
+            "price": "¥280",
+            "period": "/年",
+            "desc": "相当于 ¥23/月，立省 ¥80"
+        },
+        "featureTitle": "会员权益",
+        "feature1": "解锁无限次 AI 食物识别",
+        "feature2": "获取详细的营养素分析报告",
+        "feature3": "专属健康分与改进建议",
+        "feature4": "历史数据无限期保存",
+        "cta": "立即开通",
+        "back": "返回",
+        "dialogTitle": "开通成功",
+        "dialogBody": "支付接口尚未实现：这里仅完成了页面的前端展示与交互占位。",
+        "dialogClose": "我知道了",
+        "paymentTitle": "收银台",
+        "paymentMethod": "选择支付方式",
+        "alipay": "支付宝",
+        "wechat": "微信支付",
+        "scanToPay": "打开支付宝 [扫一扫]",
+        "waiting": "正在等待支付...",
+        "secure": "阿里安全支付",
+        "total": "支付合计",
+        "secureBadge": "100% 安全支付",
+        "trialTitle": "无忧试用",
+        "trialDesc": "可随时在个人主页一键取消订阅，无需任何理由。"
     },
     "record": {
         "title": "拍照记录",
@@ -83,6 +144,10 @@
         },
         "accountStatus": "账户状态",
         "accountStatusDesc": "管理您的会话和数据。",
+        "billing": "订阅与支付",
+        "billingDesc": "管理月付订阅（当前为页面占位，不接支付接口）。",
+        "billingCta": "查看月付",
+        "billingUnsubscribe": "退订",
         "proTip": "小贴士",
         "proTipDesc": "保持指标更新有助于我们更准确地计算您的每日热量需求。"
     },
