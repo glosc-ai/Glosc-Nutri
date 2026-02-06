@@ -40,6 +40,9 @@ export default defineNuxtConfig({
         },
     },
     i18n: {
+        bundle: {
+            optimizeTranslationDirective: false,
+        },
         lazy: true,
         langDir: "locales",
         defaultLocale: "zh",
@@ -49,6 +52,11 @@ export default defineNuxtConfig({
             { code: "en", iso: "en-US", file: "en-US.json", name: "English" },
         ],
         vueI18n: "./i18n.config.ts",
+    },
+    nitro: {
+        externals: {
+            inline: ["unhead"],
+        },
     },
     site: {
         url: "https://nutri.gloscai.com",
