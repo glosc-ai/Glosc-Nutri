@@ -53,5 +53,19 @@ export default defineNuxtConfig({
     site: {
         url: "https://nutri.gloscai.com",
         name: "Glosc Nutri",
+        description:
+            "AI-powered personalized nutrition and diet planning assistant.",
+        defaultLocale: "en-US",
+        locales: {
+            "en-US": {
+                name: "Glosc Nutri",
+                description:
+                    "AI-powered personalized nutrition and diet planning assistant.",
+            },
+            "zh-CN": {
+                name: "Glosc 营养助手",
+                description: "AI 驱动的个性化营养与饮食规划助手。",
+            },
+        },
     },
 });
