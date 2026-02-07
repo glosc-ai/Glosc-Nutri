@@ -10,29 +10,38 @@ import {
     QrCode,
     Smartphone,
 } from "lucide-vue-next";
+import QRCode from "qrcode";
 
 const { t } = useI18n();
+const session = useSessionStore();
 
 const isDialogOpen = ref(false);
-const selectedPlan = ref("continuous");
+const selectedPlan = ref("annual");
+const isCreating = ref(false);
+const payUrl = ref("");
+const qrDataUrl = ref("");
+const orderStatus = ref("pending");
+const outTradeNo = ref("");
+const createError = ref("");
+let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 const plans = computed(() => [
+    // {
+    //     id: "continuous",
+    //     key: "continuous",
+    //     icon: Zap,
+    //     popular: true,
+    // },
     {
-        id: "continuous",
-        key: "continuous",
-        icon: Zap,
+        id: "annual",
+        key: "annual",
+        icon: Crown,
         popular: true,
     },
     {
         id: "monthly",
         key: "monthly",
         icon: Star,
-        popular: false,
-    },
-    {
-        id: "annual",
-        key: "annual",
-        icon: Crown,
         popular: false,
     },
 ]);
@@ -43,6 +52,108 @@ const features = computed(() => [
     "pay.feature3",
     "pay.feature4",
 ]);
+
+const isMobileDevice = () => {
+    if (!process.client) return false;
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent,
+    );
+};
+
+const paymentChannel = computed(() => (isMobileDevice() ? "wap" : "pc"));
+
+const stopPolling = () => {
+    if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+    }
+};
+
+const pollStatus = async () => {
+    if (!outTradeNo.value || !session.isAuthenticated) return;
+    try {
+        const res = await session.authFetch<{
+            status: string;
+        }>(
+            `/api/pay/status?outTradeNo=${encodeURIComponent(outTradeNo.value)}`,
+        );
+        orderStatus.value = res.status || "pending";
+        if (orderStatus.value === "paid") {
+            stopPolling();
+        }
+    } catch {
+        // Ignore transient status errors while polling.
+    }
+};
+
+const startPolling = () => {
+    stopPolling();
+    pollTimer = setInterval(pollStatus, 4000);
+};
+
+const resetPaymentState = () => {
+    isCreating.value = false;
+    payUrl.value = "";
+    qrDataUrl.value = "";
+    outTradeNo.value = "";
+    orderStatus.value = "pending";
+    createError.value = "";
+};
+
+const createPayment = async () => {
+    if (!session.isAuthenticated) {
+        isDialogOpen.value = false;
+        await navigateTo("/auth/login");
+        return;
+    }
+
+    resetPaymentState();
+    isCreating.value = true;
+
+    try {
+        const res = await session.authFetch<{
+            outTradeNo: string;
+            payUrl: string;
+        }>("/api/pay/create", {
+            method: "POST",
+            body: {
+                plan: selectedPlan.value,
+                channel: paymentChannel.value,
+            },
+        });
+
+        outTradeNo.value = res.outTradeNo;
+        payUrl.value = res.payUrl;
+
+        if (process.client && payUrl.value) {
+            qrDataUrl.value = await QRCode.toDataURL(payUrl.value, {
+                errorCorrectionLevel: "L",
+            });
+        }
+
+        startPolling();
+    } catch (err: any) {
+        createError.value =
+            err?.data?.statusMessage || err?.message || t("pay.createFailed");
+    } finally {
+        isCreating.value = false;
+    }
+};
+
+const openPayUrl = () => {
+    if (!process.client || !payUrl.value) return;
+    window.open(payUrl.value, "_blank", "noopener,noreferrer");
+};
+
+watch(isDialogOpen, (open) => {
+    if (!open) {
+        stopPolling();
+    }
+});
+
+onBeforeUnmount(() => {
+    stopPolling();
+});
 </script>
 
 <template>
@@ -66,7 +177,7 @@ const features = computed(() => [
         </div>
 
         <!-- Pricing Cards -->
-        <div class="grid gap-8 lg:grid-cols-3 items-stretch relative mb-16">
+        <div class="grid gap-8 lg:grid-cols-2 items-stretch relative mb-16">
             <template v-for="plan in plans" :key="plan.id">
                 <Card
                     class="relative flex flex-col overflow-hidden border-2 transition-all duration-300 cursor-pointer hover:shadow-xl group"
@@ -80,7 +191,7 @@ const features = computed(() => [
                     <!-- Popular Badge -->
                     <div
                         v-if="plan.popular"
-                        class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-brand to-transparent"
+                        class="absolute top-0 inset-x-0 h-1 bg-linear-to-r from-transparent via-brand to-transparent"
                     />
                     <div v-if="plan.popular" class="absolute top-4 right-4">
                         <span
@@ -138,6 +249,7 @@ const features = computed(() => [
                             @click.stop="
                                 selectedPlan = plan.id;
                                 isDialogOpen = true;
+                                void createPayment();
                             "
                         >
                             {{
@@ -224,6 +336,13 @@ const features = computed(() => [
                 </div>
 
                 <div class="p-6 space-y-6">
+                    <div
+                        v-if="createError"
+                        class="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                    >
+                        {{ createError }}
+                    </div>
+
                     <!-- Payment Methods -->
                     <div class="flex gap-3">
                         <div
@@ -258,12 +377,19 @@ const features = computed(() => [
                                 <div
                                     class="size-full flex items-center justify-center overflow-hidden rounded relative"
                                 >
+                                    <img
+                                        v-if="qrDataUrl"
+                                        :src="qrDataUrl"
+                                        alt="Alipay QR"
+                                        class="size-full rounded"
+                                    />
                                     <QrCode
+                                        v-else
                                         class="size-full text-foreground/80"
                                         :stroke-width="1"
                                     />
                                     <!-- Alipay Logo in center -->
-                                    <div
+                                    <!-- <div
                                         class="absolute inset-0 flex items-center justify-center"
                                     >
                                         <div
@@ -274,7 +400,7 @@ const features = computed(() => [
                                                 >支</span
                                             >
                                         </div>
-                                    </div>
+                                    </div> -->
                                 </div>
                             </div>
                         </div>
@@ -282,8 +408,24 @@ const features = computed(() => [
                             class="mt-4 flex items-center gap-2 text-sm text-muted-foreground"
                         >
                             <Smartphone class="size-4" />
-                            <span>{{ t("pay.scanToPay") }}</span>
+                            <span>
+                                {{
+                                    isCreating
+                                        ? t("pay.creating")
+                                        : orderStatus === "paid"
+                                          ? t("pay.statusPaid")
+                                          : t("pay.scanToPay")
+                                }}
+                            </span>
                         </div>
+                        <Button
+                            v-if="payUrl"
+                            variant="outline"
+                            class="mt-4 w-full"
+                            @click="openPayUrl"
+                        >
+                            {{ t("pay.openInAlipay") }}
+                        </Button>
                     </div>
 
                     <div

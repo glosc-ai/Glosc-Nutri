@@ -29,6 +29,14 @@ export default defineNuxtConfig({
         jwtSecret: process.env.JWT_SECRET || "dev-secret",
         mongoUri: process.env.MONGO_URI || "",
         openaiApiKey: process.env.OPENAI_API_KEY || "",
+        alipayAppId: process.env.ALIPAY_APP_ID || "",
+        alipayPrivateKey: process.env.ALIPAY_PRIVATE_KEY || "",
+        alipayPublicKey: process.env.ALIPAY_PUBLIC_KEY || "",
+        alipayGateway:
+            process.env.ALIPAY_GATEWAY ||
+            "https://openapi.alipay.com/gateway.do",
+        alipayNotifyUrl: process.env.ALIPAY_NOTIFY_URL || "",
+        alipayReturnUrl: process.env.ALIPAY_RETURN_URL || "",
         smtpHost: process.env.SMTP_HOST || "",
         smtpPort: process.env.SMTP_PORT || "",
         smtpUser: process.env.SMTP_USER || "",
