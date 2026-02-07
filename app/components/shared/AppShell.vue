@@ -3,14 +3,7 @@ import { Globe, Moon, Sun } from "lucide-vue-next";
 import { useSessionStore } from "@/stores/useSessionStore";
 import BottomNav from "@/components/shared/BottomNav.vue";
 import SecurityIcon from "~~/public/icons/SecurityIcon.png";
-import {
-    Camera,
-    Home,
-    Sparkles,
-    User,
-    CreditCard,
-    LogIn,
-} from "lucide-vue-next";
+import logo from "~~/public/logo.png";
 
 const route = useRoute();
 const sessionStore = useSessionStore();
@@ -66,14 +59,14 @@ const year = new Date().getFullYear();
                         to="/"
                         class="group flex flex-col transition-opacity hover:opacity-80"
                     >
-                        <p
-                            class="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/60 transition-colors group-hover:text-brand"
-                        >
-                            {{ t("app.tagline") }}
-                        </p>
                         <h1
-                            class="font-display -mt-0.5 text-xl font-bold tracking-tight text-foreground md:text-2xl"
+                            class="font-display -mt-0.5 text-xl font-bold tracking-tight text-foreground md:text-2xl flex items-center"
                         >
+                            <img
+                                :src="logo"
+                                alt="Logo"
+                                class="h-8 inline-block mr-1 rounded-md"
+                            />
                             {{ runtimeConfig.public.appName }}
                         </h1>
                     </nuxt-link>
