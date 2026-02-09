@@ -42,12 +42,12 @@ const plans = computed(() => [
         icon: Star,
         popular: false,
     },
-    // {
-    //     id: "test",
-    //     key: "test",
-    //     icon: CreditCard,
-    //     popular: false,
-    // },
+    {
+        id: "test",
+        key: "test",
+        icon: CreditCard,
+        popular: false,
+    },
 ]);
 
 const features = computed(() => [
@@ -63,6 +63,12 @@ const isMobileDevice = () => {
         navigator.userAgent,
     );
 };
+
+const isMobile = ref(false);
+
+onMounted(() => {
+    isMobile.value = isMobileDevice();
+});
 
 const paymentChannel = computed(() => (isMobileDevice() ? "wap" : "pc"));
 
@@ -137,7 +143,11 @@ const createPayment = async () => {
         payUrl.value = res.payUrl;
 
         if (process.client && payUrl.value) {
-            qrDataUrl.value = payUrl.value;
+            if (!isMobileDevice()) {
+                qrDataUrl.value = payUrl.value;
+            } else {
+                openPayUrl();
+            }
         }
 
         startPolling();
@@ -150,8 +160,13 @@ const createPayment = async () => {
 };
 
 const openPayUrl = () => {
-    if (!process.client || !payUrl.value) return;
-    window.open(payUrl.value, "_blank", "noopener,noreferrer");
+    if (!process.client || !payUrl.value) return false;
+    // const win = window.open(payUrl.value, "_blank", "noopener,noreferrer");
+    // if (!win) {
+    window.location.assign(payUrl.value);
+    return false;
+    // }
+    // return true;
 };
 
 watch(isDialogOpen, (open) => {
@@ -381,7 +396,7 @@ onBeforeUnmount(() => {
                         <div class="relative group cursor-none">
                             <!-- QR Container -->
                             <iframe
-                                v-if="qrDataUrl"
+                                v-if="qrDataUrl && !isMobile"
                                 :src="qrDataUrl"
                                 class="size-full w-51 h-51 overflow-hidden"
                             />
@@ -401,7 +416,9 @@ onBeforeUnmount(() => {
                                         ? t("pay.creating")
                                         : orderStatus === "paid"
                                           ? t("pay.statusPaid")
-                                          : t("pay.scanToPay")
+                                          : isMobile
+                                            ? t("pay.openInAlipay")
+                                            : t("pay.scanToPay")
                                 }}
                             </span>
                         </div>
