@@ -31,10 +31,10 @@ const plans = computed(() => [
     //     popular: true,
     // },
     {
-        id: "annual",
-        key: "annual",
-        icon: Crown,
-        popular: true,
+        id: "trial3d",
+        key: "trial3d",
+        icon: CreditCard,
+        popular: false,
     },
     {
         id: "monthly",
@@ -43,10 +43,10 @@ const plans = computed(() => [
         popular: false,
     },
     {
-        id: "test",
-        key: "test",
-        icon: CreditCard,
-        popular: false,
+        id: "annual",
+        key: "annual",
+        icon: Crown,
+        popular: true,
     },
 ]);
 
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Pricing Cards -->
-        <div class="grid gap-8 lg:grid-cols-2 items-stretch relative mb-16">
+        <div class="grid gap-8 lg:grid-cols-3 items-stretch relative mb-16">
             <template v-for="plan in plans" :key="plan.id">
                 <Card
                     class="relative flex flex-col overflow-hidden border-2 transition-all duration-300 cursor-pointer hover:shadow-xl group"

@@ -68,6 +68,12 @@
             "period": "/年",
             "desc": "相当于 ¥23/月，立省 ¥80"
         },
+        "trial3d": {
+            "title": "试用 3 天",
+            "price": "¥3",
+            "period": "/3天",
+            "desc": "轻量体验，随时可取消"
+        },
         "featureTitle": "会员权益",
         "feature1": "解锁无限次 AI 食物识别",
         "feature2": "获取详细的营养素分析报告",

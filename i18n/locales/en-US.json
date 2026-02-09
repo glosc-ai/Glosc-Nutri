@@ -137,11 +137,11 @@
             "price": "$4.99",
             "period": "/ mo"
         },
-        "test": {
-            "title": "Test Payment",
-            "desc": "For testing purposes",
-            "price": "$0.01",
-            "period": "/ once"
+        "trial3d": {
+            "title": "3-Day Trial",
+            "desc": "Try it out, cancel anytime",
+            "price": "¥3",
+            "period": "/ 3 days"
         },
         "featureTitle": "Why become a Pro?",
         "feature1": "Detailed nutritional analysis",
@@ -149,23 +149,9 @@
         "feature3": "Exclusive dietary recommendations",
         "feature4": "Ad-free experience",
         "cta": "Pay Now",
-        "secureBadge": "Secure Payment",
-        "trialTitle": "7-Day Refund Guarantee",
-        "trialDesc": "If you are not satisfied within 7 days, contact us for a full refund.",
         "back": "Back to Profile",
-        "paymentTitle": "Confirm Payment",
-        "total": "Total Amount",
-        "alipay": "Alipay",
-        "wechat": "WeChat Pay",
-        "creating": "Creating order...",
-        "scanToPay": "Scan with Alipay to Pay",
-        "statusPaid": "Payment Successful!",
-        "openInAlipay": "Open in Alipay App",
-        "createFailed": "Failed to create order",
-        "secure": "SSL Secure Payment\"\"dialogBody\": \"The payment API is not implemented yet. This page is a front-end placeholder.",
-        "dialogClose": "Got it",
         "paymentTitle": "Checkout",
-        "paymentMethod": "Select Payment Method",
+        "paymentMethod": "Select payment method",
         "alipay": "Alipay",
         "wechat": "WeChat Pay",
         "scanToPay": "Scan with Alipay",
@@ -174,11 +160,11 @@
         "createFailed": "Failed to create order. Please try again.",
         "statusPaid": "Payment received. Thank you!",
         "waiting": "Waiting for payment...",
-        "secure": "Secure Payment",
+        "secure": "Secure payment",
         "total": "Total",
         "secureBadge": "100% Secure Payment",
         "trialTitle": "Risk-free trial",
-        "trialDesc": "Cancel your subscription at any time with a single click from your profile page. No questions asked."
+        "trialDesc": "Cancel your subscription at any time from your profile. No questions asked."
     },
     "auth": {
         "email": "Email",

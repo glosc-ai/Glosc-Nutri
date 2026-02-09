@@ -18,10 +18,15 @@ const PLAN_CATALOG: Record<
         subject: "Glosc Nutri Pro Annual",
         body: "Glosc Nutri Pro annual subscription",
     },
+    trial3d: {
+        amount: 3,
+        subject: "Glosc Nutri Pro 3-Day Trial",
+        body: "Glosc Nutri Pro 3-day trial",
+    },
     test: {
-        amount: 0.01,
-        subject: "Glosc Nutri Pro Test",
-        body: "Glosc Nutri Pro test subscription",
+        amount: 3,
+        subject: "Glosc Nutri Pro 3-Day Trial",
+        body: "Glosc Nutri Pro 3-day trial",
     },
 };
 
