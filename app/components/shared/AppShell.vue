@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Globe, Moon, Sun } from "lucide-vue-next";
+import { Globe, Moon, Sun, User, LogIn } from "lucide-vue-next";
 import { useSessionStore } from "@/stores/useSessionStore";
 import BottomNav from "@/components/shared/BottomNav.vue";
 import SecurityIcon from "~~/public/icons/SecurityIcon.png";
@@ -76,7 +76,6 @@ const year = new Date().getFullYear();
                     <div
                         class="flex h-9 items-center gap-1.5 rounded-full border border-border/50 bg-card/40 pl-3 pr-1 backdrop-blur-md transition-colors hover:bg-card/60 hover:border-border/80"
                     >
-                        <Globe class="size-3.5 text-muted-foreground" />
                         <NativeSelect v-model="locale" aria-label="Language">
                             <NativeSelectOption
                                 v-for="item in localeOptions"
@@ -102,6 +101,46 @@ const year = new Date().getFullYear();
                         />
                         <Moon v-else class="size-4 transition-all" />
                     </Button>
+
+                    <div
+                        v-if="sessionStore.isAuthenticated"
+                        class="flex items-center gap-2 pl-2"
+                    >
+                        <nuxt-link to="/profile">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                class="size-9 rounded-full border border-border/50 bg-card/40 backdrop-blur-md transition-all hover:bg-card/60 hover:border-border/80"
+                            >
+                                <img
+                                    v-if="sessionStore.user?.profile?.avatar"
+                                    :src="sessionStore.user.profile.avatar"
+                                    :alt="
+                                        sessionStore.user.profile.nickname ||
+                                        'User'
+                                    "
+                                    class="h-8 w-8 rounded-full object-cover"
+                                />
+                                <User
+                                    v-else
+                                    class="size-4 text-muted-foreground"
+                                />
+                            </Button>
+                        </nuxt-link>
+                    </div>
+                    <div v-else class="pl-2">
+                        <nuxt-link to="/auth/login">
+                            <Button
+                                size="sm"
+                                class="rounded-full px-4 gap-2 h-9"
+                            >
+                                <LogIn class="size-4" />
+                                <span class="hidden sm:inline">{{
+                                    t("common.login")
+                                }}</span>
+                            </Button>
+                        </nuxt-link>
+                    </div>
                 </div>
             </div>
 

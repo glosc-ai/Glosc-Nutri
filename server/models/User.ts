@@ -7,6 +7,14 @@ const UserSchema = new Schema(
         emailVerified: { type: Boolean, default: false },
         emailVerifiedAt: { type: Date },
         password: { type: String, required: true },
+        membership: {
+            group: {
+                type: String,
+                enum: ["free", "pro"],
+                default: "free",
+            },
+            expiresAt: { type: Date },
+        },
         profile: {
             nickname: String,
             avatar: String,

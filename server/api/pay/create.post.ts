@@ -18,6 +18,11 @@ const PLAN_CATALOG: Record<
         subject: "Glosc Nutri Pro Annual",
         body: "Glosc Nutri Pro annual subscription",
     },
+    test: {
+        amount: 0.01,
+        subject: "Glosc Nutri Pro Test",
+        body: "Glosc Nutri Pro test subscription",
+    },
 };
 
 export default defineEventHandler(async (event) => {
@@ -53,7 +58,7 @@ export default defineEventHandler(async (event) => {
     const method =
         channel === "wap" ? "alipay.trade.wap.pay" : "alipay.trade.page.pay";
 
-    const { url } = buildSignedRequest({
+    const { url, params } = buildSignedRequest({
         method,
         bizContent,
     });
@@ -68,5 +73,5 @@ export default defineEventHandler(async (event) => {
         payUrl: url,
     });
 
-    return { outTradeNo, payUrl: url };
+    return { outTradeNo, payUrl: url, params };
 });

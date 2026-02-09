@@ -141,3 +141,41 @@ export const generateOutTradeNo = () => {
         .padStart(6, "0");
     return `GLSC${timestamp}${random}`;
 };
+
+export const queryAlipayTrade = async (args: { outTradeNo: string }) => {
+    const outTradeNo = String(args.outTradeNo || "").trim();
+    if (!outTradeNo) {
+        throw createError({
+            statusCode: 400,
+            statusMessage: "Missing outTradeNo",
+        });
+    }
+
+    const { url } = buildSignedRequest({
+        method: "alipay.trade.query",
+        bizContent: { out_trade_no: outTradeNo },
+    });
+
+    const res = await fetch(url, { method: "GET" });
+    if (!res.ok) {
+        throw createError({
+            statusCode: 502,
+            statusMessage: "Alipay query failed",
+        });
+    }
+
+    const json: any = await res.json().catch(() => null);
+    const payload = json?.alipay_trade_query_response;
+
+    return {
+        raw: json,
+        code: String(payload?.code || ""),
+        msg: String(payload?.msg || ""),
+        subCode: String(payload?.sub_code || ""),
+        subMsg: String(payload?.sub_msg || ""),
+        outTradeNo: String(payload?.out_trade_no || ""),
+        tradeNo: String(payload?.trade_no || ""),
+        tradeStatus: String(payload?.trade_status || ""),
+        totalAmount: Number(payload?.total_amount || 0),
+    };
+};

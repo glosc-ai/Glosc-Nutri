@@ -45,6 +45,11 @@
     "pay": {
         "title": "升级 Pro 会员",
         "subtitle": "解锁全部高级功能，开启您的健康饮食之旅",
+        "successTitle": "支付成功！",
+        "successSubtitle": "感谢您的订阅，您已升级为 Pro 会员。",
+        "backToProfile": "返回个人中心",
+        "statusPro": "Pro 会员",
+        "expiresAt": "有效期至：{date}",
         "continuous": {
             "title": "连续包月",
             "price": "¥5",
@@ -105,6 +110,13 @@
         "title": "智能推荐",
         "insight": "营养缺口分析",
         "suggestions": "下一餐建议",
+        "generateAi": "生成 AI 建议",
+        "regenerateAi": "重新生成",
+        "generatingAi": "生成中...",
+        "aiEmpty": "点击右上角按钮生成 AI 建议",
+        "aiFailed": "AI 生成失败，请稍后重试",
+        "aiBalance": "营养均衡分析",
+        "aiNextMeal": "下一餐推荐",
         "trends": "每周趋势",
         "trendsHint": "过去 7 天单次记录的平均热量",
         "trendsEmpty": "先开始记录饮食，解锁趋势洞察"

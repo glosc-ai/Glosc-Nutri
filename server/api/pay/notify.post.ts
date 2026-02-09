@@ -2,6 +2,8 @@ import { readBody } from "h3";
 import { assertMongoConfigured } from "~~/server/utils/db";
 import PaymentOrder from "~~/server/models/PaymentOrder";
 import { getAlipayConfig, verifyAlipaySignature } from "~~/server/utils/alipay";
+import User from "~~/server/models/User";
+import { computeNewExpiry } from "~~/server/utils/membership";
 
 export default defineEventHandler(async (event) => {
     const body = (await readBody(event)) || {};
@@ -36,6 +38,32 @@ export default defineEventHandler(async (event) => {
         return "success";
     }
 
+    const fulfillMembershipIfNeeded = async () => {
+        if (order.fulfilledAt) return;
+        const user = await User.findById(order.userId);
+        if (!user) {
+            order.fulfilledAt = new Date();
+            await order.save();
+            return;
+        }
+
+        const newExpiry = computeNewExpiry({
+            currentExpiresAt: user.membership?.expiresAt,
+            plan: order.plan,
+        });
+
+        if (newExpiry) {
+            user.membership = {
+                group: "pro",
+                expiresAt: newExpiry,
+            };
+            await user.save();
+        }
+
+        order.fulfilledAt = new Date();
+        await order.save();
+    };
+
     if (Number.isFinite(totalAmount) && totalAmount > 0) {
         if (Math.abs(order.amount - totalAmount) > 0.01) {
             return "fail";
@@ -50,6 +78,8 @@ export default defineEventHandler(async (event) => {
             order.rawNotify = params;
             await order.save();
         }
+
+        await fulfillMembershipIfNeeded();
         return "success";
     }
 

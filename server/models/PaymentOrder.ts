@@ -5,7 +5,7 @@ const PaymentOrderSchema = new Schema(
         userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
         plan: {
             type: String,
-            enum: ["monthly", "annual"],
+            enum: ["monthly", "annual", "test"],
             required: true,
         },
         amount: { type: Number, required: true },
@@ -21,6 +21,8 @@ const PaymentOrderSchema = new Schema(
         payUrl: String,
         paidAt: Date,
         rawNotify: Schema.Types.Mixed,
+        rawQuery: Schema.Types.Mixed,
+        fulfilledAt: Date,
     },
     { timestamps: true },
 );

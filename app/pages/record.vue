@@ -35,7 +35,16 @@ const previewUrl = ref<string | null>(null);
 const isDragOver = ref(false);
 const isLoading = ref(false);
 const analysis = ref<VisionResponse["data"] | null>(null);
-const mealType = ref<MealType>("lunch");
+
+const getMealTypeByTime = (): MealType => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 11) return "breakfast";
+    if (hour >= 11 && hour < 16) return "lunch";
+    if (hour >= 16 && hour < 22) return "dinner";
+    return "snack";
+};
+
+const mealType = ref<MealType>(getMealTypeByTime());
 
 const mealOptions = computed(() => [
     { value: "breakfast", label: t("meals.breakfast") },
@@ -202,32 +211,71 @@ onBeforeUnmount(() => {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <div class="flex flex-col items-center justify-center gap-4">
+                <div
+                    class="flex flex-col items-center justify-center gap-6 py-6"
+                >
                     <div
-                        class="flex h-48 w-full max-w-md items-center justify-center rounded-2xl border border-dashed border-border bg-muted/30"
+                        class="group relative flex h-64 w-full max-w-md cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-muted-foreground/25 bg-muted/10 transition-all hover:border-brand/50 hover:bg-brand/5"
                         :class="
-                            isDragOver ? 'ring-2 ring-ring bg-muted/40' : ''
+                            isDragOver
+                                ? 'border-brand bg-brand/10 ring-4 ring-brand/10'
+                                : ''
                         "
                         @dragover.prevent="onDragOver"
                         @dragleave.prevent="onDragLeave"
                         @drop.prevent="onDrop"
+                        @click="!previewUrl && pickFile()"
                     >
                         <img
                             v-if="previewUrl"
                             :src="previewUrl"
                             alt="Preview"
-                            class="h-full w-full rounded-2xl object-cover"
+                            class="h-full w-full rounded-[20px] object-cover shadow-sm transition-transform group-hover:scale-[1.02]"
                         />
                         <div
                             v-else
-                            class="flex flex-col items-center gap-2 text-muted-foreground"
+                            class="flex flex-col items-center gap-4 text-muted-foreground transition-colors group-hover:text-brand"
                         >
-                            <UploadCloud class="size-6" />
-                            <span class="text-xs uppercase tracking-[0.3em]">{{
-                                t("record.upload")
-                            }}</span>
+                            <div
+                                class="rounded-full bg-background p-4 shadow-sm ring-1 ring-border"
+                            >
+                                <UploadCloud class="size-8" />
+                            </div>
+                            <div
+                                class="flex flex-col items-center gap-1 text-center"
+                            >
+                                <p class="text-sm font-semibold">
+                                    {{ t("record.upload") }}
+                                </p>
+                                <p class="text-xs text-muted-foreground/70">
+                                    Drag & drop or click to upload
+                                </p>
+                            </div>
                         </div>
+
+                        <!-- Remove button if preview exists -->
+                        <button
+                            v-if="previewUrl"
+                            @click.stop="clearPreviewUrl"
+                            class="absolute top-2 right-2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70 backdrop-blur-sm"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M18 6 6 18" />
+                                <path d="m6 6 12 12" />
+                            </svg>
+                        </button>
                     </div>
+
                     <input
                         ref="fileInput"
                         type="file"
@@ -243,19 +291,70 @@ onBeforeUnmount(() => {
                         class="hidden"
                         @change="onCameraChange"
                     />
+
                     <div
-                        class="flex flex-wrap items-center justify-center gap-3"
+                        class="flex flex-col sm:flex-row items-center gap-3 w-full max-w-md"
                     >
-                        <Button variant="outline" @click="pickFile">
-                            {{ t("record.upload") }}
-                        </Button>
-                        <Button variant="outline" @click="pickCamera">
-                            {{ t("record.takePhoto") }}
-                        </Button>
+                        <div class="grid grid-cols-2 gap-3 w-full">
+                            <Button
+                                variant="outline"
+                                class="h-11"
+                                @click="pickFile"
+                            >
+                                <UploadCloud class="mr-2 h-4 w-4" />
+                                {{ t("record.upload") }}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                class="h-11"
+                                @click="pickCamera"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    class="mr-2"
+                                >
+                                    <path
+                                        d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
+                                    />
+                                    <circle cx="12" cy="13" r="3" />
+                                </svg>
+                                {{ t("record.takePhoto") }}
+                            </Button>
+                        </div>
                         <Button
+                            class="w-full sm:w-auto h-11 px-8 font-semibold shadow-lg shadow-brand/20 transition-all hover:scale-105 active:scale-95 disabled:hover:scale-100"
                             :disabled="!previewUrl || isLoading"
                             @click="analyze"
                         >
+                            <span
+                                v-if="isLoading"
+                                class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                            />
+                            <svg
+                                v-else
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="mr-2"
+                            >
+                                <path
+                                    d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"
+                                />
+                            </svg>
                             {{ t("record.analyze") }}
                         </Button>
                     </div>

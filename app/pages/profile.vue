@@ -14,6 +14,10 @@ import {
     User,
     UserPlus,
     Weight,
+    Crown,
+    Sparkles,
+    Settings,
+    Shield,
 } from "lucide-vue-next";
 
 const { t } = useI18n();
@@ -77,14 +81,37 @@ onMounted(() => {
                 class="hidden md:block"
             >
                 <div
-                    class="flex items-center gap-3 rounded-full border border-border bg-card px-4 py-2 shadow-sm"
+                    class="flex items-center gap-3 rounded-full border border-border bg-card px-4 py-2 shadow-sm transition-all hover:shadow-md"
+                    :class="{
+                        'border-amber-200 bg-amber-50/50 dark:bg-amber-900/10 dark:border-amber-700/50':
+                            session.user?.membership?.group === 'pro',
+                    }"
                 >
                     <div
-                        class="flex size-8 items-center justify-center rounded-full bg-brand/10 text-brand"
+                        class="flex size-8 items-center justify-center rounded-full"
+                        :class="
+                            session.user?.membership?.group === 'pro'
+                                ? 'bg-gradient-to-br from-amber-300 to-yellow-500 text-white shadow-sm'
+                                : 'bg-brand/10 text-brand'
+                        "
                     >
-                        <User class="size-4" />
+                        <Crown
+                            v-if="session.user?.membership?.group === 'pro'"
+                            class="size-4"
+                        />
+                        <User v-else class="size-4" />
                     </div>
-                    <span class="text-sm font-medium">{{ form.nickname }}</span>
+                    <div class="flex flex-col">
+                        <span class="text-sm font-medium leading-none">{{
+                            form.nickname
+                        }}</span>
+                        <span
+                            v-if="session.user?.membership?.group === 'pro'"
+                            class="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider"
+                        >
+                            Pro Member
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>

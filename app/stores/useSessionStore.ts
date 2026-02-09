@@ -15,6 +15,10 @@ interface User {
     email: string;
     username: string;
     profile: UserProfile;
+    membership?: {
+        group: "free" | "pro";
+        expiresAt: string;
+    };
 }
 
 interface AuthResponse {

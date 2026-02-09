@@ -3,14 +3,12 @@ import {
     Check,
     ShieldCheck,
     Sparkles,
-    Zap,
     Star,
     Crown,
     CreditCard,
     QrCode,
     Smartphone,
 } from "lucide-vue-next";
-import QRCode from "qrcode";
 
 const { t } = useI18n();
 const session = useSessionStore();
@@ -44,6 +42,12 @@ const plans = computed(() => [
         icon: Star,
         popular: false,
     },
+    // {
+    //     id: "test",
+    //     key: "test",
+    //     icon: CreditCard,
+    //     popular: false,
+    // },
 ]);
 
 const features = computed(() => [
@@ -80,6 +84,13 @@ const pollStatus = async () => {
         orderStatus.value = res.status || "pending";
         if (orderStatus.value === "paid") {
             stopPolling();
+            // Refresh profile to get updated membership status
+            await session.loadProfile();
+            // Show success message or redirect
+            if (isDialogOpen.value) {
+                isDialogOpen.value = false;
+            }
+            await navigateTo("/success");
         }
     } catch {
         // Ignore transient status errors while polling.
@@ -126,9 +137,7 @@ const createPayment = async () => {
         payUrl.value = res.payUrl;
 
         if (process.client && payUrl.value) {
-            qrDataUrl.value = await QRCode.toDataURL(payUrl.value, {
-                errorCorrectionLevel: "L",
-            });
+            qrDataUrl.value = payUrl.value;
         }
 
         startPolling();
@@ -371,38 +380,16 @@ onBeforeUnmount(() => {
                     >
                         <div class="relative group cursor-none">
                             <!-- QR Container -->
-                            <div
-                                class="size-48 rounded-lg p-1 border border-border/10"
-                            >
-                                <div
-                                    class="size-full flex items-center justify-center overflow-hidden rounded relative"
-                                >
-                                    <img
-                                        v-if="qrDataUrl"
-                                        :src="qrDataUrl"
-                                        alt="Alipay QR"
-                                        class="size-full rounded"
-                                    />
-                                    <QrCode
-                                        v-else
-                                        class="size-full text-foreground/80"
-                                        :stroke-width="1"
-                                    />
-                                    <!-- Alipay Logo in center -->
-                                    <!-- <div
-                                        class="absolute inset-0 flex items-center justify-center"
-                                    >
-                                        <div
-                                            class="size-10 bg-white rounded-lg flex items-center justify-center shadow-sm border border-border/10"
-                                        >
-                                            <span
-                                                class="text-[#1677FF] font-bold text-xl"
-                                                >支</span
-                                            >
-                                        </div>
-                                    </div> -->
-                                </div>
-                            </div>
+                            <iframe
+                                v-if="qrDataUrl"
+                                :src="qrDataUrl"
+                                class="size-full w-51 h-51 overflow-hidden"
+                            />
+                            <QrCode
+                                v-else
+                                class="size-full text-foreground/80"
+                                :stroke-width="1"
+                            />
                         </div>
                         <div
                             class="mt-4 flex items-center gap-2 text-sm text-muted-foreground"

@@ -1,0 +1,102 @@
+import { createError } from "h3";
+import { generateText, Output } from "ai";
+import { z } from "zod";
+import { requireUser } from "~~/server/utils/auth";
+import AiSummary from "~~/server/models/AiSummary";
+import {
+    computeStatsSummary,
+    getLocaleFromEvent,
+    getPeriodFromEvent,
+    localeToLanguageName,
+} from "~~/server/utils/statsSummary";
+
+export default defineEventHandler(async (event) => {
+    const user = await requireUser(event);
+    const period = getPeriodFromEvent(event);
+    const locale = getLocaleFromEvent(event);
+
+    const computed = await computeStatsSummary({ user, period, locale });
+    if (!computed.foodLines.length) {
+        throw createError({
+            statusCode: 400,
+            statusMessage: "No food logs",
+        });
+    }
+
+    const languageName = localeToLanguageName(locale);
+
+    const { output } = await generateText({
+        model: "xai/grok-4.1-fast-non-reasoning",
+        system: `You are a registered dietitian. Always respond in ${languageName}.`,
+        messages: [
+            {
+                role: "user",
+                content: [
+                    {
+                        type: "text",
+                        text: `Analyze the user's food logs for the last ${computed.windowDays} days.\n\nUser profile (may be incomplete):\n- gender: ${user?.profile?.gender || "unknown"}\n- age: ${user?.profile?.age || "unknown"}\n- height_cm: ${user?.profile?.height || "unknown"}\n- weight_kg: ${user?.profile?.weight || "unknown"}\n- activityLevel: ${user?.profile?.activityLevel || "unknown"}\n\nEnergy balance summary:\n- intakeCalories: ${computed.totalCalories}\n- burnCalories: ${computed.weeklyBurnCalories ?? "unknown"}\n- netCalories: ${computed.netCalories ?? "unknown"}\n\nFood diary:\n${computed.foodDiary}\n\nReturn: a short nutrition balance assessment, and a concrete next meal recommendation (title + 3-6 items with servings), and 3-6 short suggestions lines for the UI.`,
+                    },
+                ],
+            },
+        ],
+        output: Output.object({
+            schema: z.object({
+                nutritionBalance: z.string(),
+                nextMeal: z.object({
+                    title: z.string(),
+                    items: z.array(
+                        z.object({
+                            name: z.string(),
+                            serving: z.string().optional(),
+                        }),
+                    ),
+                    reason: z.string(),
+                }),
+                suggestions: z.array(z.string()).min(1).max(6),
+            }),
+        }),
+    });
+
+    const suggestions = [computed.balanceMessage, ...output.suggestions].slice(
+        0,
+        6,
+    );
+
+    const existing = await (AiSummary as any)
+        .findOne({ userId: user._id, period })
+        .sort({ updatedAt: -1 });
+
+    const doc = existing
+        ? await (AiSummary as any).findByIdAndUpdate(
+              existing._id,
+              {
+                  locale,
+                  nutritionBalance: output.nutritionBalance,
+                  nextMeal: output.nextMeal,
+                  suggestions,
+              },
+              { new: true },
+          )
+        : await (AiSummary as any).create({
+              userId: user._id,
+              period,
+              locale,
+              nutritionBalance: output.nutritionBalance,
+              nextMeal: output.nextMeal,
+              suggestions,
+          });
+
+    // Cleanup any legacy duplicates (e.g., previously cached per-locale).
+    await (AiSummary as any).deleteMany({
+        userId: user._id,
+        period,
+        _id: { $ne: doc._id },
+    });
+
+    return {
+        period,
+        nutritionBalance: output.nutritionBalance,
+        nextMeal: output.nextMeal,
+        suggestions,
+    };
+});
