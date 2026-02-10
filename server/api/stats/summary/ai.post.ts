@@ -64,7 +64,7 @@ export default defineEventHandler(async (event) => {
     const languageName = localeToLanguageName(locale);
 
     const { output } = await generateText({
-        model: "xai/grok-4.1-fast-non-reasoning",
+        model: "google/gemini-3-flash",
         system: `You are a registered dietitian. Always respond in ${languageName}.`,
         messages: [
             {

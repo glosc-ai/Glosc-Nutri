@@ -124,7 +124,11 @@
         "billingCta": "View monthly plan",
         "billingUnsubscribe": "Cancel Subscription",
         "proTip": "Pro Tip",
-        "proTipDesc": "Keeping your metrics updated helps us calculate your daily caloric needs more accurately."
+        "proTipDesc": "Keeping your metrics updated helps us calculate your daily caloric needs more accurately.",
+        "proMembership": "Pro Membership",
+        "activeUntil": "Active Until",
+        "manageSubscription": "Manage Subscription",
+        "activityDesc": "Select the option that best describes your daily routine"
     },
     "pay": {
         "title": "Upgrade to Pro",

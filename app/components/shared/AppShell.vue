@@ -67,7 +67,10 @@ const year = new Date().getFullYear();
                                 alt="Logo"
                                 class="h-8 inline-block mr-1 rounded-md"
                             />
-                            {{ runtimeConfig.public.appName }}
+                            <!-- 移动端隐藏 -->
+                            <span class="hidden md:inline">
+                                {{ runtimeConfig.public.appName }}
+                            </span>
                         </h1>
                     </nuxt-link>
                 </div>

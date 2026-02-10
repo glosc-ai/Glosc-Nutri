@@ -186,7 +186,11 @@
         "billingCta": "查看月付",
         "billingUnsubscribe": "退订",
         "proTip": "小贴士",
-        "proTipDesc": "保持指标更新有助于我们更准确地计算您的每日热量需求。"
+        "proTipDesc": "保持指标更新有助于我们更准确地计算您的每日热量需求。",
+        "proMembership": "Pro 会员",
+        "activeUntil": "有效期至",
+        "manageSubscription": "管理订阅",
+        "activityDesc": "选择最符合您日常习惯的选项"
     },
     "auth": {
         "email": "邮箱",
