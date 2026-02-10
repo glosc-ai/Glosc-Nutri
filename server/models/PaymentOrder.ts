@@ -5,7 +5,7 @@ const PaymentOrderSchema = new Schema(
         userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
         plan: {
             type: String,
-            enum: ["monthly", "annual", "test"],
+            enum: ["monthly", "annual", "trial3d", "test"],
             required: true,
         },
         amount: { type: Number, required: true },
