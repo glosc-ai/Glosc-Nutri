@@ -145,8 +145,6 @@ const createPayment = async () => {
         if (process.client && payUrl.value) {
             if (!isMobileDevice()) {
                 qrDataUrl.value = payUrl.value;
-            } else {
-                openPayUrl();
             }
         }
 
@@ -161,12 +159,9 @@ const createPayment = async () => {
 
 const openPayUrl = () => {
     if (!process.client || !payUrl.value) return false;
-    // const win = window.open(payUrl.value, "_blank", "noopener,noreferrer");
-    // if (!win) {
-    window.location.assign(payUrl.value);
-    return false;
-    // }
-    // return true;
+    const win = window.open(payUrl.value, "_blank", "noopener,noreferrer");
+    // 移动端 popup 很容易被拦截；这里不要 fallback 到当前窗口跳转，避免页面被替换导致无法轮询状态。
+    return Boolean(win);
 };
 
 watch(isDialogOpen, (open) => {
@@ -177,6 +172,23 @@ watch(isDialogOpen, (open) => {
 
 onBeforeUnmount(() => {
     stopPolling();
+});
+
+const handleResume = () => {
+    // 从支付宝/浏览器切回时，立即拉一次状态，减少等待下一次 interval。
+    void pollStatus();
+};
+
+onMounted(() => {
+    if (!process.client) return;
+    window.addEventListener("focus", handleResume);
+    document.addEventListener("visibilitychange", handleResume);
+});
+
+onBeforeUnmount(() => {
+    if (!process.client) return;
+    window.removeEventListener("focus", handleResume);
+    document.removeEventListener("visibilitychange", handleResume);
 });
 </script>
 
@@ -426,9 +438,15 @@ onBeforeUnmount(() => {
                             v-if="payUrl"
                             variant="outline"
                             class="mt-4 w-full"
-                            @click="openPayUrl"
+                            as-child
                         >
-                            {{ t("pay.openInAlipay") }}
+                            <a
+                                :href="payUrl"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {{ t("pay.openInAlipay") }}
+                            </a>
                         </Button>
                     </div>
 
