@@ -16,6 +16,7 @@ const session = useSessionStore();
 const isDialogOpen = ref(false);
 const selectedPlan = ref("annual");
 const isCreating = ref(false);
+const isChecking = ref(false);
 const payUrl = ref("");
 const qrDataUrl = ref("");
 const orderStatus = ref("pending");
@@ -103,6 +104,17 @@ const pollStatus = async () => {
     }
 };
 
+const checkPaidManually = async () => {
+    if (isCreating.value || isChecking.value) return;
+    if (!outTradeNo.value) return;
+    isChecking.value = true;
+    try {
+        await pollStatus();
+    } finally {
+        isChecking.value = false;
+    }
+};
+
 const startPolling = () => {
     stopPolling();
     pollTimer = setInterval(pollStatus, 4000);
@@ -157,12 +169,12 @@ const createPayment = async () => {
     }
 };
 
-const openPayUrl = () => {
-    if (!process.client || !payUrl.value) return false;
-    const win = window.open(payUrl.value, "_blank", "noopener,noreferrer");
-    // 移动端 popup 很容易被拦截；这里不要 fallback 到当前窗口跳转，避免页面被替换导致无法轮询状态。
-    return Boolean(win);
-};
+// const openPayUrl = () => {
+//     if (!process.client || !payUrl.value) return false;
+//     const win = window.open(payUrl.value, "_blank", "noopener,noreferrer");
+//     // 移动端 popup 很容易被拦截；这里不要 fallback 到当前窗口跳转，避免页面被替换导致无法轮询状态。
+//     return Boolean(win);
+// };
 
 watch(isDialogOpen, (open) => {
     if (!open) {
@@ -233,7 +245,7 @@ onBeforeUnmount(() => {
                         <span
                             class="inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-medium text-brand ring-1 ring-inset ring-brand/20"
                         >
-                            Most Popular
+                            更省
                         </span>
                     </div>
 
@@ -291,7 +303,7 @@ onBeforeUnmount(() => {
                             {{
                                 selectedPlan === plan.id
                                     ? t("pay.cta")
-                                    : "Choose Plan"
+                                    : "选择计划"
                             }}
                         </Button>
                     </CardFooter>
@@ -426,11 +438,13 @@ onBeforeUnmount(() => {
                                 {{
                                     isCreating
                                         ? t("pay.creating")
-                                        : orderStatus === "paid"
-                                          ? t("pay.statusPaid")
-                                          : isMobile
-                                            ? t("pay.openInAlipay")
-                                            : t("pay.scanToPay")
+                                        : isChecking
+                                          ? t("pay.checkingStatus")
+                                          : orderStatus === "paid"
+                                            ? t("pay.statusPaid")
+                                            : isMobile
+                                              ? t("pay.openInAlipay")
+                                              : t("pay.scanToPay")
                                 }}
                             </span>
                         </div>
@@ -447,6 +461,15 @@ onBeforeUnmount(() => {
                             >
                                 {{ t("pay.openInAlipay") }}
                             </a>
+                        </Button>
+
+                        <Button
+                            v-if="isMobile && outTradeNo"
+                            class="mt-3 w-full"
+                            :disabled="isCreating || isChecking"
+                            @click="void checkPaidManually()"
+                        >
+                            {{ t("pay.iPaid") }}
                         </Button>
                     </div>
 
