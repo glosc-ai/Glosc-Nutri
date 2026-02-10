@@ -2,7 +2,7 @@
 definePageMeta({
     middleware: "auth",
 });
-import { format } from "date-fns";
+import { format, subDays } from "date-fns";
 import FoodCard from "@/components/shared/FoodCard.vue";
 import NutritionRing from "@/components/shared/NutritionRing.vue";
 import StatCard from "@/components/shared/StatCard.vue";
@@ -52,33 +52,48 @@ const authHeaders = computed<any>(() =>
     session.token ? { Authorization: `Bearer ${session.token}` } : {},
 );
 
-const today = format(new Date(), "yyyy-MM-dd");
+const rangeEnd = computed(() => format(new Date(), "yyyy-MM-dd"));
+const rangeStart = computed(() => format(subDays(new Date(), 6), "yyyy-MM-dd"));
 
-const { data: logs, refresh: refreshLogs } = await useFetch<FoodLog[]>(
-    "/api/logs/daily",
-    {
-        query: { date: today },
-        headers: authHeaders.value || {},
-        immediate: false,
-    },
-);
+const { data: rangeLogs, refresh: refreshRangeLogs } = await useFetch<
+    FoodLog[]
+>("/api/logs/range", {
+    query: { start: rangeStart.value, end: rangeEnd.value },
+    headers: authHeaders.value || {},
+    immediate: false,
+});
+
+const { data: historyLogs, refresh: refreshHistoryLogs } = await useFetch<
+    FoodLog[]
+>("/api/logs/history", {
+    headers: authHeaders.value || {},
+    immediate: false,
+});
 
 watch(
     () => session.isAuthenticated,
     (isReady) => {
         if (isReady) {
-            refreshLogs();
+            refreshRangeLogs();
+            refreshHistoryLogs();
         }
     },
     { immediate: true },
 );
 
+const recentLogs = computed(() => {
+    if (!historyLogs.value) {
+        return [] as FoodLog[];
+    }
+    return historyLogs.value.slice(0, 4);
+});
+
 const totals = computed(() => {
     const base = { calories: 0, protein: 0, fat: 0, carbs: 0 };
-    if (!logs.value) {
+    if (!rangeLogs.value) {
         return base;
     }
-    const result = logs.value.reduce(
+    const result = rangeLogs.value.reduce(
         (acc, log) => {
             acc.calories += log.totalNutrition?.calories || 0;
             acc.protein += log.totalNutrition?.protein || 0;
@@ -98,14 +113,14 @@ const totals = computed(() => {
 });
 
 const healthScore = computed(() => {
-    if (!logs.value || logs.value.length === 0) {
+    if (!rangeLogs.value || rangeLogs.value.length === 0) {
         return 0;
     }
-    const score = logs.value.reduce(
+    const score = rangeLogs.value.reduce(
         (sum, log) => sum + (log.healthScore || 0),
         0,
     );
-    return Math.round(score / logs.value.length);
+    return Math.round(score / rangeLogs.value.length);
 });
 
 const mealLabels = computed(() => ({
@@ -230,12 +245,12 @@ const formatMeal = (type: string) =>
                     {{ t("dashboard.recentLogs") }}
                 </h3>
                 <Button
-                    v-if="logs && logs.length"
+                    v-if="historyLogs && historyLogs.length"
                     variant="link"
                     as-child
                     class="-mb-1.5 h-auto p-0 text-muted-foreground hover:text-brand"
                 >
-                    <NuxtLink to="/history" class="gap-1 text-sm font-medium">
+                    <NuxtLink to="/record" class="gap-1 text-sm font-medium">
                         {{ t("dashboard.viewMore") }}
                         <ArrowRight class="size-3.5" />
                     </NuxtLink>
@@ -279,17 +294,12 @@ const formatMeal = (type: string) =>
                     </div>
                 </div>
 
-                <template v-else-if="logs && logs.length">
+                <template v-else-if="recentLogs.length">
                     <FoodCard
-                        v-for="log in logs"
+                        v-for="log in recentLogs"
                         :key="log._id"
                         :title="formatMeal(log.type)"
-                        :time="
-                            new Date(log.loggedAt).toLocaleTimeString([], {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                            })
-                        "
+                        :time="log.loggedAt"
                         :items="log.items"
                         class="h-full transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-brand/5"
                     />

@@ -17,6 +17,11 @@ export default defineEventHandler(async (event) => {
     const totalNutrition = summarizeItems(items);
     const healthScore = computeHealthScore(totalNutrition);
 
+    const loggedAtRaw = body?.loggedAt;
+    const loggedAt = loggedAtRaw ? new Date(loggedAtRaw) : undefined;
+    const hasValidLoggedAt =
+        loggedAt instanceof Date && !Number.isNaN(loggedAt.getTime());
+
     const log = await FoodLog.create({
         userId: user._id,
         type,
@@ -24,6 +29,7 @@ export default defineEventHandler(async (event) => {
         items,
         totalNutrition,
         healthScore,
+        ...(hasValidLoggedAt ? { loggedAt } : {}),
     });
 
     return { id: log._id.toString(), healthScore };

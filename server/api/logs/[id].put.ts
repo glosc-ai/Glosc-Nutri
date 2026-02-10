@@ -12,6 +12,7 @@ const updateSchema = z.object({
                 name: z.string(),
                 servingSize: z.string().optional(),
                 weight: z.number().optional(),
+                basis: z.enum(["per100g", "total"]).optional(),
                 calories: z.number(),
                 protein: z.number(),
                 fat: z.number(),

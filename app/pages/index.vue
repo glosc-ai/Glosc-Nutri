@@ -9,6 +9,16 @@ import {
 
 const { t } = useI18n();
 const session = useSessionStore();
+
+useHead({
+    title: t("home.title"),
+    meta: [
+        {
+            name: "description",
+            content: t("home.subtitle"),
+        },
+    ],
+});
 </script>
 
 <template>

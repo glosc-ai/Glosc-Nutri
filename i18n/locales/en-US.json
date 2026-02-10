@@ -5,6 +5,8 @@
         "themeDark": "Dark mode",
         "themeLight": "Light mode"
     },
+    "logDate": "Log date",
+    "logTime": "Log time",
     "nav": {
         "dashboard": "Dashboard",
         "record": "Record",
@@ -35,12 +37,21 @@
         "ctaRecommend": "View recommendations",
         "featureRecordTitle": "Fast logging",
         "featureRecordDesc": "Upload a photo or enter items manually in seconds.",
+        "manualInput": "Manual food input",
+        "manualHint": "Multiple items supported. Separate by comma or new line. You can include portions, e.g. chicken breast 150g.",
+        "manualPlaceholder": "e.g. milk 250ml\nbanana 1\noats 40g",
+        "manualAnalyze": "AI nutrition",
         "featureRecommendTitle": "Smart suggestions",
         "featureRecommendDesc": "Get next-meal ideas based on your nutrition gaps."
     },
     "record": {
         "title": "Photo Log",
         "subtitle": "Upload a food photo, AI will analyze",
+        "addLog": "Add Log",
+        "details": "Details",
+        "noLogsForDate": "No logs for this date",
+        "logDate": "Log date",
+        "logTime": "Log time",
         "upload": "Upload Image",
         "takePhoto": "Take Photo",
         "analyze": "Analyze",
@@ -48,7 +59,11 @@
         "adjust": "Adjust Results",
         "confirm": "Confirm Log",
         "mealType": "Meal Type",
-        "summary": "Nutrition Summary"
+        "summary": "Nutrition Summary",
+        "editAiTitle": "Regenerate nutrition with AI",
+        "editAiHint": "Describe the foods (with portions if possible) and let AI regenerate calories and macros. Leave empty to use the current food list.",
+        "editAiPlaceholder": "e.g. chicken breast 150g\nbroccoli 200g\nrice 200g",
+        "editAiRegenerate": "Regenerate with AI"
     },
     "recommend": {
         "title": "Smart Recommendations",
@@ -174,6 +189,8 @@
         "sendCode": "Send code",
         "signIn": "Sign in",
         "signUp": "Sign up",
+        "loginFailed": "Sign-in failed. Please try again.",
+        "invalidCredentials": "Incorrect email or password.",
         "haveAccount": "Already have an account?",
         "noAccount": "New here?"
     },

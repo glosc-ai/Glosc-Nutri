@@ -4,6 +4,7 @@ interface NutritionItem {
     fat: number;
     carbs: number;
     weight?: number;
+    basis?: "per100g" | "total";
 }
 
 export const summarizeItems = (items: NutritionItem[]) => {
@@ -12,9 +13,16 @@ export const summarizeItems = (items: NutritionItem[]) => {
             const rawWeight = (item as any)?.weight;
             const hasWeight =
                 typeof rawWeight === "number" && Number.isFinite(rawWeight);
-            // Assumption: per-item nutrition values are per 100g when weight is present.
-            // Backward compatible: if weight is missing, use multiplier=1.
-            const multiplier = hasWeight ? Math.max(0, rawWeight) / 100 : 1;
+            const basis = (item as any)?.basis as NutritionItem["basis"];
+            // Backward compatibility:
+            // - Old items: basis is missing -> assume per 100g when weight is present.
+            // - New items: basis === "total" -> values are already totals for the portion.
+            const multiplier =
+                basis === "total"
+                    ? 1
+                    : hasWeight
+                      ? Math.max(0, rawWeight) / 100
+                      : 1;
 
             acc.calories += (item.calories || 0) * multiplier;
             acc.protein += (item.protein || 0) * multiplier;

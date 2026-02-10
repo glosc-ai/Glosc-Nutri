@@ -37,6 +37,16 @@ const { data: logs, refresh } = await useFetch<any[]>("/api/logs/history");
 const editingLog = ref<any>(null);
 const isDialogOpen = ref(false);
 
+const multiplierFromWeight = (weight?: number) => {
+    const hasWeight = typeof weight === "number" && Number.isFinite(weight);
+    return hasWeight ? Math.max(0, weight) / 100 : 1;
+};
+
+const toTotalFromMaybePer100g = (value: number, item: any) => {
+    if (item?.basis === "total") return Number(value) || 0;
+    return (Number(value) || 0) * multiplierFromWeight(item?.weight);
+};
+
 const mealOptions = computed(() => [
     { value: "breakfast", label: t("meals.breakfast") },
     { value: "lunch", label: t("meals.lunch") },
@@ -46,7 +56,18 @@ const mealOptions = computed(() => [
 
 function onEdit(log: any) {
     // Deep copy to avoid mutating the list directly while editing
-    editingLog.value = JSON.parse(JSON.stringify(log));
+    const copied = JSON.parse(JSON.stringify(log));
+    copied.items = Array.isArray(copied.items)
+        ? copied.items.map((item: any) => ({
+              ...item,
+              calories: toTotalFromMaybePer100g(item?.calories, item),
+              protein: toTotalFromMaybePer100g(item?.protein, item),
+              fat: toTotalFromMaybePer100g(item?.fat, item),
+              carbs: toTotalFromMaybePer100g(item?.carbs, item),
+              basis: "total",
+          }))
+        : [];
+    editingLog.value = copied;
     isDialogOpen.value = true;
 }
 
@@ -56,7 +77,26 @@ async function onSave() {
     try {
         await $fetch(`/api/logs/${editingLog.value._id}`, {
             method: "PUT",
-            body: editingLog.value,
+            body: {
+                type: editingLog.value.type,
+                loggedAt: editingLog.value.loggedAt,
+                items: (editingLog.value.items || []).map((item: any) => ({
+                    name: String(item?.name || ""),
+                    servingSize: item?.servingSize
+                        ? String(item.servingSize)
+                        : undefined,
+                    weight:
+                        typeof item?.weight === "number" &&
+                        Number.isFinite(item.weight)
+                            ? item.weight
+                            : undefined,
+                    basis: "total",
+                    calories: Number(item?.calories) || 0,
+                    protein: Number(item?.protein) || 0,
+                    fat: Number(item?.fat) || 0,
+                    carbs: Number(item?.carbs) || 0,
+                })),
+            },
         });
         // Close dialog and refresh data
         isDialogOpen.value = false;

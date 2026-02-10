@@ -223,79 +223,6 @@ watch(
             </CardHeader>
             <CardContent>
                 <div class="grid gap-4">
-                    <!-- Suggestions List -->
-                    <div v-if="displayedSuggestions.length" class="space-y-3">
-                        <div
-                            v-for="(suggestion, index) in displayedSuggestions"
-                            :key="index"
-                            class="flex gap-3 rounded-2xl border border-border/50 bg-card/50 p-4 text-sm shadow-sm transition-all hover:bg-card hover:shadow-md"
-                        >
-                            <div
-                                class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="14"
-                                    height="14"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                >
-                                    <path d="M12 2v4" />
-                                    <path d="m16.2 7.8 2.9-2.9" />
-                                    <path d="M18 12h4" />
-                                    <path d="m16.2 16.2 2.9 2.9" />
-                                    <path d="M12 18v4" />
-                                    <path d="m4.9 19.1 2.9-2.9" />
-                                    <path d="M2 12h4" />
-                                    <path d="m4.9 4.9 2.9 2.9" />
-                                </svg>
-                            </div>
-                            <span class="text-foreground/90 leading-relaxed">{{
-                                suggestion
-                            }}</span>
-                        </div>
-                    </div>
-
-                    <div
-                        v-else-if="!aiPending && !aiError && !displayedAi"
-                        class="rounded-2xl border border-dashed border-border p-8 text-center"
-                    >
-                        <div
-                            class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted"
-                        >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="text-muted-foreground"
-                            >
-                                <path
-                                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-                                />
-                            </svg>
-                        </div>
-                        <p class="mt-3 text-sm text-muted-foreground">
-                            {{ t("recommend.aiEmpty") }}
-                        </p>
-                    </div>
-
-                    <div
-                        v-if="aiError || aiCachedError"
-                        class="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-center text-sm text-destructive"
-                    >
-                        {{ t("recommend.aiFailed") }}
-                    </div>
-
                     <!-- AI Analysis Result -->
                     <div
                         v-if="displayedAi"
@@ -425,6 +352,79 @@ watch(
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Suggestions List -->
+                    <div v-if="displayedSuggestions.length" class="space-y-3">
+                        <div
+                            v-for="(suggestion, index) in displayedSuggestions"
+                            :key="index"
+                            class="flex gap-3 rounded-2xl border border-border/50 bg-card/50 p-4 text-sm shadow-sm transition-all hover:bg-card hover:shadow-md"
+                        >
+                            <div
+                                class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M12 2v4" />
+                                    <path d="m16.2 7.8 2.9-2.9" />
+                                    <path d="M18 12h4" />
+                                    <path d="m16.2 16.2 2.9 2.9" />
+                                    <path d="M12 18v4" />
+                                    <path d="m4.9 19.1 2.9-2.9" />
+                                    <path d="M2 12h4" />
+                                    <path d="m4.9 4.9 2.9 2.9" />
+                                </svg>
+                            </div>
+                            <span class="text-foreground/90 leading-relaxed">{{
+                                suggestion
+                            }}</span>
+                        </div>
+                    </div>
+
+                    <div
+                        v-else-if="!aiPending && !aiError && !displayedAi"
+                        class="rounded-2xl border border-dashed border-border p-8 text-center"
+                    >
+                        <div
+                            class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="text-muted-foreground"
+                            >
+                                <path
+                                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                                />
+                            </svg>
+                        </div>
+                        <p class="mt-3 text-sm text-muted-foreground">
+                            {{ t("recommend.aiEmpty") }}
+                        </p>
+                    </div>
+
+                    <div
+                        v-if="aiError || aiCachedError"
+                        class="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-center text-sm text-destructive"
+                    >
+                        {{ t("recommend.aiFailed") }}
                     </div>
                 </div>
             </CardContent>

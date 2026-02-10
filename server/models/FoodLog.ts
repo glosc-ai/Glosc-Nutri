@@ -14,6 +14,11 @@ const FoodLogSchema = new Schema(
                 name: String,
                 servingSize: String,
                 weight: Number,
+                basis: {
+                    type: String,
+                    enum: ["per100g", "total"],
+                    default: "per100g",
+                },
                 calories: Number,
                 protein: Number,
                 fat: Number,

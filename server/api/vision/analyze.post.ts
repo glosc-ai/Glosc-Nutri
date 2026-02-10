@@ -48,7 +48,22 @@ export default defineEventHandler(async (event) => {
     const content: any[] = [
         {
             type: "text",
-            text: `Analyze the food in this image and return the nutritional data in JSON format.\n\nLanguage requirement: All natural-language fields (e.g., item names and suggestions) must be in ${languageName}.`,
+            text: `You will be given a food image.
+
+Task:
+1) Identify the food items in the image.
+2) Output a list of food items.
+3) For each item, output:
+- name: the food name in ${languageName}
+- weight: portion weight in grams (number). If not clear, estimate a reasonable serving size.
+- calories/protein/fat/carbs: TOTAL nutrition values for the portion weight (numbers)
+4) Provide a short suggestion string in ${languageName}.
+
+Rule: 如果用户没有提供主食，默认使用 米饭 作为主食 (If the user did not provide a staple food, default to rice as the staple).
+
+Important:
+- Return ONLY valid JSON that matches the schema.
+- All numbers must be plain numbers (no units).`,
         },
         {
             type: "image",

@@ -8,7 +8,7 @@ export default defineNuxtConfig({
     vite: {
         plugins: [tailwindcss()],
     },
-    ssr: true,
+    ssr: false,
     components: [{ path: "~/components/ui", pathPrefix: false }],
     modules: ["shadcn-nuxt", "@pinia/nuxt", "@nuxtjs/i18n", "@nuxtjs/seo"],
     shadcn: {
