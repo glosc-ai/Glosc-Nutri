@@ -33,6 +33,9 @@
     ],
     "android": {
       "versionCode": 100
+    },
+    "iOS": {
+      "bundleVersion": "100"
     }
   }
 }
