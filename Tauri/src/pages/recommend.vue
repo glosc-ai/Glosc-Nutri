@@ -241,7 +241,7 @@ watch(
                     <!-- AI Analysis Result -->
                     <div
                         v-if="displayedAi"
-                        class="mt-2 space-y-4 rounded-3xl border border-border/60 bg-gradient-to-br from-card to-muted/30 p-5 shadow-sm"
+                        class="mt-2 space-y-4 rounded-3xl border border-border/60 bg-linear-to-br from-card to-muted/30 p-5 shadow-sm"
                     >
                         <div class="space-y-2">
                             <div class="flex items-center gap-2">
