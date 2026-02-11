@@ -51,6 +51,7 @@ jobs:
               run: |
                   sudo apt-get update
                   sudo apt-get install -y \
+                    libgtk-3-dev \
                     libwebkit2gtk-4.1-dev \
                     libappindicator3-dev \
                     librsvg2-dev \
@@ -125,6 +126,15 @@ jobs:
                       "build-tools;34.0.0" \
                       "ndk;26.1.10909125" \
                       "cmake;3.22.1"
+
+            - name: install system dependencies (ubuntu)
+              if: ${{ steps.android_exists.outputs.exists == 'true' }}
+              shell: bash
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y \
+                    libgtk-3-dev \
+                    pkg-config
 
             - name: install Rust stable
               if: ${{ steps.android_exists.outputs.exists == 'true' }}
