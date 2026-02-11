@@ -28,7 +28,7 @@ jobs:
                   draft: true
                   prerelease: false
                   body: |
-                      自动构建产物（Windows/macOS/Linux/Android）请从 Release Assets 或 Workflow Artifacts 下载。
+                      Windows/macOS/Linux/Android
 
                       - Windows: .msi / .exe
                       - macOS: .dmg / .app
@@ -149,7 +149,12 @@ jobs:
               if: ${{ steps.android_exists.outputs.exists == 'true' }}
               shell: bash
               run: |
+                  # GitHub Actions' bash runs with `-o pipefail` by default.
+                  # When `sdkmanager --licenses` exits after accepting licenses,
+                  # `yes` may receive SIGPIPE and cause the pipeline to be marked failed.
+                  set +o pipefail
                   yes | sdkmanager --licenses
+                  set -o pipefail
 
             - name: install Rust stable
               if: ${{ steps.android_exists.outputs.exists == 'true' }}
