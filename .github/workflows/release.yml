@@ -210,9 +210,7 @@ jobs:
                   name: android-${{ github.ref_name }}-${{ steps.android_mode.outputs.mode }}
                   if-no-files-found: error
                   path: |
-                      Tauri/src-tauri/target/${{ steps.android_mode.outputs.mode }}/bundle/android/**/*
-                      Tauri/src-tauri/target/${{ steps.android_mode.outputs.mode }}/bundle/**/*.{apk,aab}
-                      Tauri/src-tauri/gen/android/**/build/outputs/**/*.{apk,aab}
+                      Tauri/src-tauri/gen/android/app/build/outputs/**/*.{apk,aab}
 
             - name: upload android to GitHub Release (release mode only)
               if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'release' }}
@@ -222,9 +220,8 @@ jobs:
                   draft: true
                   fail_on_unmatched_files: true
                   files: |
-                      Tauri/src-tauri/target/release/bundle/android/**/*
-                      Tauri/src-tauri/target/release/bundle/**/*.{apk,aab}
-                      Tauri/src-tauri/gen/android/**/build/outputs/**/*.{apk,aab}
+                      Tauri/src-tauri/gen/android/app/build/outputs/apk/**/release/**/*.apk
+                      Tauri/src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
 
     publish-ios:
         name: ios (workflow artifact)
