@@ -11,8 +11,33 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
+  create-release:
+    name: create release (draft)
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    outputs:
+      release_id: ${{ steps.gh_release.outputs.id }}
+    steps:
+      - name: create draft release
+        id: gh_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Glosc Nutri ${{ github.ref_name }}
+          draft: true
+          prerelease: false
+          body: |
+            自动构建产物（Windows/macOS/Linux/Android）请从 Release Assets 或 Workflow Artifacts 下载。
+
+            - Windows: .msi / .exe
+            - macOS: .dmg / .app
+            - Linux: .AppImage / .deb / .rpm
+            - Android: .apk / .aab
+
     publish-desktop:
         name: desktop (${{ matrix.platform }})
+    needs: create-release
         permissions:
             contents: write
         strategy:
@@ -66,21 +91,12 @@ jobs:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               with:
                   projectPath: ./Tauri
-                  tagName: ${{ github.ref_name }}
-                  releaseName: Glosc Nutri ${{ github.ref_name }}
-                  releaseBody: |
-                      自动构建产物（Windows/macOS/Linux）请从 Release Assets 下载。
-
-                      - Windows: .msi / .exe
-                      - macOS: .dmg / .app
-                      - Linux: .AppImage / .deb
-                  releaseDraft: true
-                  prerelease: false
+                releaseId: ${{ needs.create-release.outputs.release_id }}
                   args: ${{ matrix.args }}
     publish-android:
         name: android (apk/aab)
         runs-on: ubuntu-22.04
-        needs: publish-desktop
+        needs: create-release
         permissions:
             contents: write
         steps:
