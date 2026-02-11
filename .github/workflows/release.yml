@@ -80,7 +80,7 @@ jobs:
     publish-android:
         name: android (apk/aab)
         runs-on: ubuntu-22.04
-        # needs: publish-desktop
+        needs: publish-desktop
         permissions:
             contents: write
         steps:
