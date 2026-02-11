@@ -60,7 +60,7 @@ jobs:
               run: yarn --cwd Tauri install --frozen-lockfile
 
             - name: build & upload desktop bundles
-              uses: tauri-apps/tauri-action@v1
+              uses: tauri-apps/tauri-action@v0
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               with:
@@ -163,7 +163,7 @@ jobs:
 
             - name: build android bundles
               if: ${{ steps.android_exists.outputs.exists == 'true' }}
-              uses: tauri-apps/tauri-action@v1
+              uses: tauri-apps/tauri-action@v0
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               with:
@@ -213,7 +213,7 @@ jobs:
 
             - name: build ios bundles
               if: ${{ steps.ios_exists.outputs.exists == 'true' }}
-              uses: tauri-apps/tauri-action@v1
+              uses: tauri-apps/tauri-action@v0
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               with:
