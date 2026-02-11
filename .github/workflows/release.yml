@@ -11,259 +11,259 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-  create-release:
-    name: create release (draft)
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: write
-    outputs:
-      release_id: ${{ steps.gh_release.outputs.id }}
-    steps:
-      - name: create draft release
-        id: gh_release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: Glosc Nutri ${{ github.ref_name }}
-          draft: true
-          prerelease: false
-          body: |
-            自动构建产物（Windows/macOS/Linux/Android）请从 Release Assets 或 Workflow Artifacts 下载。
-
-            - Windows: .msi / .exe
-            - macOS: .dmg / .app
-            - Linux: .AppImage / .deb / .rpm
-            - Android: .apk / .aab
-
-    publish-desktop:
-        name: desktop (${{ matrix.platform }})
-        needs: create-release
-        permissions:
-            contents: write
-        strategy:
-            fail-fast: false
-            matrix:
-                include:
-                    - platform: macos-latest
-                      args: "--target aarch64-apple-darwin"
-                    - platform: macos-latest
-                      args: "--target x86_64-apple-darwin"
-                    - platform: ubuntu-22.04
-                      args: ""
-                    - platform: windows-latest
-                      args: ""
-
-        runs-on: ${{ matrix.platform }}
-
-        steps:
-            - uses: actions/checkout@v4
-
-            - name: setup node
-              uses: actions/setup-node@v4
-              with:
-                  node-version: lts/*
-                  cache: yarn
-                  cache-dependency-path: |
-                      Tauri/yarn.lock
-
-            - name: install Rust stable
-              uses: dtolnay/rust-toolchain@stable
-              with:
-                  targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-
-            - name: install dependencies (ubuntu only)
-              if: matrix.platform == 'ubuntu-22.04'
-              run: |
-                  sudo apt-get update
-                  sudo apt-get install -y \
-                    libgtk-3-dev \
-                    libwebkit2gtk-4.1-dev \
-                    libappindicator3-dev \
-                    librsvg2-dev \
-                    patchelf
-
-            - name: install frontend dependencies
-              run: yarn --cwd Tauri install --frozen-lockfile
-
-            - name: build & upload desktop bundles
-              uses: tauri-apps/tauri-action@v0
-              env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              with:
-                  projectPath: ./Tauri
-                releaseId: ${{ needs.create-release.outputs.release_id }}
-                  args: ${{ matrix.args }}
-    publish-android:
-        name: android (apk/aab)
+    create-release:
+        name: create release (draft)
         runs-on: ubuntu-22.04
-        needs: create-release
         permissions:
             contents: write
+        outputs:
+            release_id: ${{ steps.gh_release.outputs.id }}
         steps:
-            - uses: actions/checkout@v4
-
-            - name: check android project exists
-              id: android_exists
-              shell: bash
-              run: |
-                  if [ -f "Tauri/src-tauri/gen/android/gradlew" ]; then
-                      echo "exists=true" >> "$GITHUB_OUTPUT"
-                  else
-                      echo "exists=false" >> "$GITHUB_OUTPUT"
-                      echo "Android project not generated (gradlew missing); skipping android build."
-                  fi
-
-            - name: setup node
-              if: ${{ steps.android_exists.outputs.exists == 'true' }}
-              uses: actions/setup-node@v4
-              with:
-                  node-version: lts/*
-                  cache: yarn
-                  cache-dependency-path: |
-                      Tauri/yarn.lock
-
-            - name: setup java
-              if: ${{ steps.android_exists.outputs.exists == 'true' }}
-              uses: actions/setup-java@v4
-              with:
-                  distribution: temurin
-                  java-version: "17"
-
-            - name: setup android sdk
-              if: ${{ steps.android_exists.outputs.exists == 'true' }}
-              uses: android-actions/setup-android@v3
-
-            - name: install android components
-              if: ${{ steps.android_exists.outputs.exists == 'true' }}
-              shell: bash
-              run: |
-                  sdkmanager --install \
-                      "platform-tools" \
-                      "platforms;android-34" \
-                      "build-tools;34.0.0" \
-                      "ndk;26.1.10909125" \
-                      "cmake;3.22.1"
-
-            - name: accept android licenses
-              if: ${{ steps.android_exists.outputs.exists == 'true' }}
-              shell: bash
-              run: |
-                  yes | sdkmanager --licenses
-
-            - name: install Rust stable
-              if: ${{ steps.android_exists.outputs.exists == 'true' }}
-              uses: dtolnay/rust-toolchain@stable
-              with:
-                  targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
-
-            - name: install frontend dependencies
-              if: ${{ steps.android_exists.outputs.exists == 'true' }}
-              run: yarn --cwd Tauri install --frozen-lockfile
-
-            - name: decide android build mode
-              id: android_mode
-              if: ${{ steps.android_exists.outputs.exists == 'true' }}
-              shell: bash
-              run: |
-                  if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
-                      echo "mode=release" >> "$GITHUB_OUTPUT"
-                  else
-                      echo "mode=debug" >> "$GITHUB_OUTPUT"
-                  fi
-
-            - name: prepare android signing (optional)
-              if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'release' }}
-              shell: bash
-              run: |
-                  set -euo pipefail
-                  echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/tauri-android.keystore"
-                  mkdir -p "$HOME/.gradle"
-                  {
-                      echo "TAURI_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/tauri-android.keystore"
-                      echo "TAURI_ANDROID_KEYSTORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
-                      echo "TAURI_ANDROID_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}"
-                      echo "TAURI_ANDROID_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}"
-                  } >> "$HOME/.gradle/gradle.properties"
-
-            - name: build android (debug)
-              if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'debug' }}
-              shell: bash
-              run: |
-                  yarn --cwd Tauri tauri android build --debug
-
-            - name: build android (release)
-              if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'release' }}
-              shell: bash
-              run: |
-                  yarn --cwd Tauri tauri android build
-
-            - name: upload android workflow artifacts
-              if: ${{ steps.android_exists.outputs.exists == 'true' }}
-              uses: actions/upload-artifact@v4
-              with:
-                  name: android-${{ github.ref_name }}-${{ steps.android_mode.outputs.mode }}
-                  if-no-files-found: error
-                  path: |
-                      Tauri/src-tauri/target/${{ steps.android_mode.outputs.mode }}/bundle/android/**/*
-                      Tauri/src-tauri/target/${{ steps.android_mode.outputs.mode }}/bundle/**/*.{apk,aab}
-                      Tauri/src-tauri/gen/android/**/build/outputs/**/*.{apk,aab}
-
-            - name: upload android to GitHub Release (release mode only)
-              if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'release' }}
+            - name: create draft release
+              id: gh_release
               uses: softprops/action-gh-release@v2
               with:
                   tag_name: ${{ github.ref_name }}
+                  name: Glosc Nutri ${{ github.ref_name }}
                   draft: true
-                  fail_on_unmatched_files: true
-                  files: |
-                      Tauri/src-tauri/target/release/bundle/android/**/*
-                      Tauri/src-tauri/target/release/bundle/**/*.{apk,aab}
-                      Tauri/src-tauri/gen/android/**/build/outputs/**/*.{apk,aab}
+                  prerelease: false
+                  body: |
+                      自动构建产物（Windows/macOS/Linux/Android）请从 Release Assets 或 Workflow Artifacts 下载。
 
-    publish-ios:
-        name: ios (workflow artifact)
-        runs-on: macos-latest
-        permissions:
-            contents: write
-        steps:
-            - uses: actions/checkout@v4
+                      - Windows: .msi / .exe
+                      - macOS: .dmg / .app
+                      - Linux: .AppImage / .deb / .rpm
+                      - Android: .apk / .aab
 
-            - name: check ios project exists
-              id: ios_exists
-              shell: bash
-              run: |
-                  if [ -d "Tauri/src-tauri/gen/ios" ]; then
-                      echo "exists=true" >> "$GITHUB_OUTPUT"
-                  else
-                      echo "exists=false" >> "$GITHUB_OUTPUT"
-                      echo "iOS gen folder not found; skipping ios build."
-                  fi
+        publish-desktop:
+            name: desktop (${{ matrix.platform }})
+            needs: create-release
+            permissions:
+                contents: write
+            strategy:
+                fail-fast: false
+                matrix:
+                    include:
+                        - platform: macos-latest
+                          args: "--target aarch64-apple-darwin"
+                        - platform: macos-latest
+                          args: "--target x86_64-apple-darwin"
+                        - platform: ubuntu-22.04
+                          args: ""
+                        - platform: windows-latest
+                          args: ""
 
-            - name: setup node
-              if: ${{ steps.ios_exists.outputs.exists == 'true' }}
-              uses: actions/setup-node@v4
-              with:
-                  node-version: lts/*
-                  cache: yarn
-                  cache-dependency-path: |
-                      Tauri/yarn.lock
+            runs-on: ${{ matrix.platform }}
 
-            - name: install Rust stable
-              if: ${{ steps.ios_exists.outputs.exists == 'true' }}
-              uses: dtolnay/rust-toolchain@stable
+            steps:
+                - uses: actions/checkout@v4
 
-            - name: install frontend dependencies
-              if: ${{ steps.ios_exists.outputs.exists == 'true' }}
-              run: yarn --cwd Tauri install --frozen-lockfile
+                - name: setup node
+                  uses: actions/setup-node@v4
+                  with:
+                      node-version: lts/*
+                      cache: yarn
+                      cache-dependency-path: |
+                          Tauri/yarn.lock
 
-            - name: build ios bundles
-              if: ${{ steps.ios_exists.outputs.exists == 'true' }}
-              uses: tauri-apps/tauri-action@v0
-              env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              with:
-                  projectPath: ./Tauri
-                  mobile: ios
-                  uploadWorkflowArtifacts: true
-                  # iOS 构建与分发几乎必然需要签名/证书/描述文件。
-                  # 默认仅作为 workflow artifact 产出（不上传到 Release）。
+                - name: install Rust stable
+                  uses: dtolnay/rust-toolchain@stable
+                  with:
+                      targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+                - name: install dependencies (ubuntu only)
+                  if: matrix.platform == 'ubuntu-22.04'
+                  run: |
+                      sudo apt-get update
+                      sudo apt-get install -y \
+                        libgtk-3-dev \
+                        libwebkit2gtk-4.1-dev \
+                        libappindicator3-dev \
+                        librsvg2-dev \
+                        patchelf
+
+                - name: install frontend dependencies
+                  run: yarn --cwd Tauri install --frozen-lockfile
+
+                - name: build & upload desktop bundles
+                  uses: tauri-apps/tauri-action@v0
+                  env:
+                      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  with:
+                      projectPath: ./Tauri
+                      releaseId: ${{ needs.create-release.outputs.release_id }}
+                      args: ${{ matrix.args }}
+        publish-android:
+            name: android (apk/aab)
+            runs-on: ubuntu-22.04
+            needs: create-release
+            permissions:
+                contents: write
+            steps:
+                - uses: actions/checkout@v4
+
+                - name: check android project exists
+                  id: android_exists
+                  shell: bash
+                  run: |
+                      if [ -f "Tauri/src-tauri/gen/android/gradlew" ]; then
+                          echo "exists=true" >> "$GITHUB_OUTPUT"
+                      else
+                          echo "exists=false" >> "$GITHUB_OUTPUT"
+                          echo "Android project not generated (gradlew missing); skipping android build."
+                      fi
+
+                - name: setup node
+                  if: ${{ steps.android_exists.outputs.exists == 'true' }}
+                  uses: actions/setup-node@v4
+                  with:
+                      node-version: lts/*
+                      cache: yarn
+                      cache-dependency-path: |
+                          Tauri/yarn.lock
+
+                - name: setup java
+                  if: ${{ steps.android_exists.outputs.exists == 'true' }}
+                  uses: actions/setup-java@v4
+                  with:
+                      distribution: temurin
+                      java-version: "17"
+
+                - name: setup android sdk
+                  if: ${{ steps.android_exists.outputs.exists == 'true' }}
+                  uses: android-actions/setup-android@v3
+
+                - name: install android components
+                  if: ${{ steps.android_exists.outputs.exists == 'true' }}
+                  shell: bash
+                  run: |
+                      sdkmanager --install \
+                          "platform-tools" \
+                          "platforms;android-34" \
+                          "build-tools;34.0.0" \
+                          "ndk;26.1.10909125" \
+                          "cmake;3.22.1"
+
+                - name: accept android licenses
+                  if: ${{ steps.android_exists.outputs.exists == 'true' }}
+                  shell: bash
+                  run: |
+                      yes | sdkmanager --licenses
+
+                - name: install Rust stable
+                  if: ${{ steps.android_exists.outputs.exists == 'true' }}
+                  uses: dtolnay/rust-toolchain@stable
+                  with:
+                      targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+                - name: install frontend dependencies
+                  if: ${{ steps.android_exists.outputs.exists == 'true' }}
+                  run: yarn --cwd Tauri install --frozen-lockfile
+
+                - name: decide android build mode
+                  id: android_mode
+                  if: ${{ steps.android_exists.outputs.exists == 'true' }}
+                  shell: bash
+                  run: |
+                      if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+                          echo "mode=release" >> "$GITHUB_OUTPUT"
+                      else
+                          echo "mode=debug" >> "$GITHUB_OUTPUT"
+                      fi
+
+                - name: prepare android signing (optional)
+                  if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'release' }}
+                  shell: bash
+                  run: |
+                      set -euo pipefail
+                      echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/tauri-android.keystore"
+                      mkdir -p "$HOME/.gradle"
+                      {
+                          echo "TAURI_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/tauri-android.keystore"
+                          echo "TAURI_ANDROID_KEYSTORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+                          echo "TAURI_ANDROID_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}"
+                          echo "TAURI_ANDROID_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}"
+                      } >> "$HOME/.gradle/gradle.properties"
+
+                - name: build android (debug)
+                  if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'debug' }}
+                  shell: bash
+                  run: |
+                      yarn --cwd Tauri tauri android build --debug
+
+                - name: build android (release)
+                  if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'release' }}
+                  shell: bash
+                  run: |
+                      yarn --cwd Tauri tauri android build
+
+                - name: upload android workflow artifacts
+                  if: ${{ steps.android_exists.outputs.exists == 'true' }}
+                  uses: actions/upload-artifact@v4
+                  with:
+                      name: android-${{ github.ref_name }}-${{ steps.android_mode.outputs.mode }}
+                      if-no-files-found: error
+                      path: |
+                          Tauri/src-tauri/target/${{ steps.android_mode.outputs.mode }}/bundle/android/**/*
+                          Tauri/src-tauri/target/${{ steps.android_mode.outputs.mode }}/bundle/**/*.{apk,aab}
+                          Tauri/src-tauri/gen/android/**/build/outputs/**/*.{apk,aab}
+
+                - name: upload android to GitHub Release (release mode only)
+                  if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'release' }}
+                  uses: softprops/action-gh-release@v2
+                  with:
+                      tag_name: ${{ github.ref_name }}
+                      draft: true
+                      fail_on_unmatched_files: true
+                      files: |
+                          Tauri/src-tauri/target/release/bundle/android/**/*
+                          Tauri/src-tauri/target/release/bundle/**/*.{apk,aab}
+                          Tauri/src-tauri/gen/android/**/build/outputs/**/*.{apk,aab}
+
+        publish-ios:
+            name: ios (workflow artifact)
+            runs-on: macos-latest
+            permissions:
+                contents: write
+            steps:
+                - uses: actions/checkout@v4
+
+                - name: check ios project exists
+                  id: ios_exists
+                  shell: bash
+                  run: |
+                      if [ -d "Tauri/src-tauri/gen/ios" ]; then
+                          echo "exists=true" >> "$GITHUB_OUTPUT"
+                      else
+                          echo "exists=false" >> "$GITHUB_OUTPUT"
+                          echo "iOS gen folder not found; skipping ios build."
+                      fi
+
+                - name: setup node
+                  if: ${{ steps.ios_exists.outputs.exists == 'true' }}
+                  uses: actions/setup-node@v4
+                  with:
+                      node-version: lts/*
+                      cache: yarn
+                      cache-dependency-path: |
+                          Tauri/yarn.lock
+
+                - name: install Rust stable
+                  if: ${{ steps.ios_exists.outputs.exists == 'true' }}
+                  uses: dtolnay/rust-toolchain@stable
+
+                - name: install frontend dependencies
+                  if: ${{ steps.ios_exists.outputs.exists == 'true' }}
+                  run: yarn --cwd Tauri install --frozen-lockfile
+
+                - name: build ios bundles
+                  if: ${{ steps.ios_exists.outputs.exists == 'true' }}
+                  uses: tauri-apps/tauri-action@v0
+                  env:
+                      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  with:
+                      projectPath: ./Tauri
+                      mobile: ios
+                      uploadWorkflowArtifacts: true
+                      # iOS 构建与分发几乎必然需要签名/证书/描述文件。
+                      # 默认仅作为 workflow artifact 产出（不上传到 Release）。
