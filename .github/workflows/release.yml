@@ -66,13 +66,13 @@ jobs:
               with:
                   projectPath: ./Tauri
                   tagName: ${{ github.ref_name }}
-                  releaseName: Glosc Ledger ${{ github.ref_name }}
+                releaseName: Glosc Nutri ${{ github.ref_name }}
                   releaseBody: |
                       自动构建产物（Windows/macOS/Linux）请从 Release Assets 下载。
 
                       - Windows: .msi / .exe
                       - macOS: .dmg / .app
-                      - Linux: .TauriImage / .deb
+                  - Linux: .AppImage / .deb
                   releaseDraft: true
                   prerelease: false
                   args: ${{ matrix.args }}
@@ -89,11 +89,11 @@ jobs:
               id: android_exists
               shell: bash
               run: |
-                  if [ -d "Tauri/src-tauri/gen/android" ]; then
+                if [ -f "Tauri/src-tauri/gen/android/gradlew" ]; then
                       echo "exists=true" >> "$GITHUB_OUTPUT"
                   else
                       echo "exists=false" >> "$GITHUB_OUTPUT"
-                      echo "Android gen folder not found; skipping android build."
+                  echo "Android project not generated (gradlew missing); skipping android build."
                   fi
 
             - name: setup node
@@ -130,6 +130,8 @@ jobs:
             - name: install Rust stable
               if: ${{ steps.android_exists.outputs.exists == 'true' }}
               uses: dtolnay/rust-toolchain@stable
+              with:
+                  targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
 
             - name: install frontend dependencies
               if: ${{ steps.android_exists.outputs.exists == 'true' }}
