@@ -191,11 +191,11 @@ jobs:
                       echo "TAURI_ANDROID_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}"
                   } >> "$HOME/.gradle/gradle.properties"
 
-            - name: build android (debug)
-              if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'debug' }}
-              shell: bash
-              run: |
-                  yarn --cwd Tauri tauri android build --debug
+            # - name: build android (debug)
+            #   if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'debug' }}
+            #   shell: bash
+            #   run: |
+            #       yarn --cwd Tauri tauri android build --debug
 
             - name: build android (release)
               if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'release' }}
