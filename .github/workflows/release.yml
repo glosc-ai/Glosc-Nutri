@@ -171,7 +171,7 @@ jobs:
               if: ${{ steps.android_exists.outputs.exists == 'true' }}
               shell: bash
               run: |
-                  if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+                  if [ -n "${{ secrets.ANDROID_KEY_BASE64 }}" ]; then
                       echo "mode=release" >> "$GITHUB_OUTPUT"
                   else
                       echo "mode=debug" >> "$GITHUB_OUTPUT"
@@ -182,20 +182,20 @@ jobs:
               shell: bash
               run: |
                   set -euo pipefail
-                  echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/tauri-android.keystore"
+                  echo "${{ secrets.ANDROID_KEY_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/tauri-android.keystore"
                   mkdir -p "$HOME/.gradle"
                   {
                       echo "TAURI_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/tauri-android.keystore"
-                      echo "TAURI_ANDROID_KEYSTORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+                      echo "TAURI_ANDROID_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}"
                       echo "TAURI_ANDROID_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}"
                       echo "TAURI_ANDROID_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}"
                   } >> "$HOME/.gradle/gradle.properties"
 
-            # - name: build android (debug)
-            #   if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'debug' }}
-            #   shell: bash
-            #   run: |
-            #       yarn --cwd Tauri tauri android build --debug
+            - name: build android (debug)
+              if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'debug' }}
+              shell: bash
+              run: |
+                  yarn --cwd Tauri tauri android build --debug
 
             - name: build android (release)
               if: ${{ steps.android_exists.outputs.exists == 'true' && steps.android_mode.outputs.mode == 'release' }}
