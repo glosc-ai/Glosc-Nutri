@@ -10,6 +10,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@exalabs/ai-sdk": "^1.0.5",
     "@internationalized/date": "^3.11.0",
     "@nuxtjs/i18n": "^9.0.0",
     "@nuxtjs/seo": "^3.4.0",

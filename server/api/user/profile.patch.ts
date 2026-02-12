@@ -13,6 +13,15 @@ export default defineEventHandler(async (event) => {
         height: body?.height,
         weight: body?.weight,
         activityLevel: body?.activityLevel,
+        foodPreferences: Array.isArray(body?.foodPreferences)
+            ? body.foodPreferences
+                  .filter(
+                      (item: unknown): item is string =>
+                          typeof item === "string",
+                  )
+                  .map((item: string) => item.trim())
+                  .filter(Boolean)
+            : [],
     };
 
     const updated = await User.findByIdAndUpdate(

@@ -15,6 +15,8 @@ import {
     Check,
     ChevronRight,
     Loader2,
+    Tags,
+    X,
 } from "lucide-vue-next";
 const { t } = useI18n();
 const session = useSessionStore();
@@ -26,6 +28,7 @@ const form = reactive<{
     height?: number;
     weight?: number;
     activityLevel?: "sedentary" | "light" | "moderate" | "active" | "extreme";
+    foodPreferences: string[];
 }>({
     nickname: "",
     gender: "other",
@@ -33,9 +36,11 @@ const form = reactive<{
     height: 0,
     weight: 0,
     activityLevel: "moderate",
+    foodPreferences: [],
 });
 
 const isSaving = ref(false);
+const foodPreferenceInput = ref("");
 
 watch(
     () => session.user,
@@ -47,14 +52,46 @@ watch(
         form.height = value.profile?.height || 0;
         form.weight = value.profile?.weight || 0;
         form.activityLevel = value.profile?.activityLevel || "moderate";
+        form.foodPreferences = (value.profile?.foodPreferences || []).filter(
+            (item): item is string =>
+                typeof item === "string" && Boolean(item.trim()),
+        );
     },
     { immediate: true },
 );
 
+const addFoodPreference = () => {
+    const normalized = foodPreferenceInput.value.trim();
+    if (!normalized) return;
+    if (form.foodPreferences.includes(normalized)) {
+        foodPreferenceInput.value = "";
+        return;
+    }
+    form.foodPreferences.push(normalized);
+    foodPreferenceInput.value = "";
+};
+
+const removeFoodPreference = (item: string) => {
+    form.foodPreferences = form.foodPreferences.filter((it) => it !== item);
+};
+
+const foodInputRef = ref<any>(null);
+
+const editFoodPreference = (item: string) => {
+    foodPreferenceInput.value = item;
+    removeFoodPreference(item);
+    nextTick(() => {
+        foodInputRef.value?.$el?.focus?.() ?? foodInputRef.value?.focus?.();
+    });
+};
+
 const saveProfile = async () => {
     isSaving.value = true;
     try {
-        await session.updateProfile({ ...form });
+        await session.updateProfile({
+            ...form,
+            foodPreferences: form.foodPreferences.filter((item) => item.trim()),
+        });
     } finally {
         setTimeout(() => {
             isSaving.value = false;
@@ -369,6 +406,63 @@ const activityOptions = [
                                 </div>
                             </div>
                         </div>
+                    </CardContent>
+                </Card>
+
+                <Card
+                    class="shadow-sm border-2 border-transparent hover:border-border/50 transition-colors"
+                >
+                    <CardHeader>
+                        <CardTitle class="flex items-center gap-2 text-xl">
+                            <Tags class="size-5 text-primary" />
+                            {{ t("profile.foodPreferences") }}
+                        </CardTitle>
+                        <CardDescription>
+                            {{ t("profile.foodPreferencesDesc") }}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent class="space-y-4">
+                        <div class="flex gap-3">
+                            <Input
+                                ref="foodInputRef"
+                                v-model="foodPreferenceInput"
+                                class="h-11 bg-muted/30 focus:bg-background transition-colors"
+                                :placeholder="
+                                    t('profile.foodPreferencePlaceholder')
+                                "
+                                @keydown.enter.prevent="addFoodPreference"
+                            />
+                            <Button
+                                variant="outline"
+                                class="h-11"
+                                @click="addFoodPreference"
+                            >
+                                {{ t("profile.addPreference") }}
+                            </Button>
+                        </div>
+
+                        <div
+                            v-if="form.foodPreferences.length"
+                            class="flex flex-wrap gap-2"
+                        >
+                            <div
+                                v-for="item in form.foodPreferences"
+                                :key="item"
+                                class="inline-flex items-center gap-1 rounded-full border bg-muted/40 px-3 py-1 text-sm"
+                            >
+                                <span>{{ item }}</span>
+                                <button
+                                    type="button"
+                                    class="rounded-full text-muted-foreground hover:text-foreground"
+                                    @click="removeFoodPreference(item)"
+                                >
+                                    <X class="size-3.5" />
+                                </button>
+                            </div>
+                        </div>
+                        <p v-else class="text-sm text-muted-foreground">
+                            {{ t("profile.foodPreferencesEmpty") }}
+                        </p>
                     </CardContent>
                 </Card>
 

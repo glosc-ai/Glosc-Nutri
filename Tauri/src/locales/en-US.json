@@ -47,6 +47,7 @@
     "record": {
         "title": "Photo Log",
         "subtitle": "Upload a food photo, AI will analyze",
+        "proRequired": "Adding logs is a Pro feature. Please upgrade first.",
         "addLog": "Add Log",
         "details": "Details",
         "noLogsForDate": "No logs for this date",
@@ -68,6 +69,7 @@
     "recommend": {
         "title": "Smart Recommendations",
         "insight": "Nutrition Gap Insights",
+        "proRequired": "Smart recommendations are a Pro feature. Please upgrade first.",
         "suggestions": "Next Meal Suggestions",
         "generateAi": "Generate AI",
         "regenerateAi": "Regenerate",
@@ -128,7 +130,12 @@
         "proMembership": "Pro Membership",
         "activeUntil": "Active Until",
         "manageSubscription": "Manage Subscription",
-        "activityDesc": "Select the option that best describes your daily routine"
+        "activityDesc": "Select the option that best describes your daily routine",
+        "foodPreferences": "Food Preferences",
+        "foodPreferencesDesc": "Add your dietary preferences, dislikes, and allergies with custom items.",
+        "foodPreferencePlaceholder": "e.g. Vegetarian / Seafood allergy / No cilantro / Likes spicy",
+        "foodPreferencesEmpty": "No food preferences added yet",
+        "addPreference": "Add"
     },
     "pay": {
         "title": "Upgrade to Pro",

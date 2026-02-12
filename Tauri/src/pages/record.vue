@@ -26,8 +26,18 @@ import {
     Beef,
     Wheat,
     Droplet,
+    Trash2,
+    X,
+    MoreHorizontal,
+    Edit,
 } from "lucide-vue-next";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface VisionItem {
     name: string;
@@ -1439,23 +1449,6 @@ onBeforeUnmount(() => {
                         </div>
 
                         <div class="flex items-center gap-3">
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                class="hidden sm:inline-flex"
-                                @click.stop="openEditLog(log)"
-                            >
-                                {{ t("common.edit") }}
-                            </Button>
-                            <Button
-                                variant="destructive"
-                                size="sm"
-                                class="hidden sm:inline-flex"
-                                :disabled="isDeletingLog"
-                                @click.stop="deleteLog(log._id)"
-                            >
-                                {{ t("history.delete") }}
-                            </Button>
                             <div class="text-right">
                                 <p class="font-bold text-foreground">
                                     {{
@@ -1479,6 +1472,31 @@ onBeforeUnmount(() => {
                                     }}
                                 </p>
                             </div>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger as-child>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        class="h-8 w-8 text-muted-foreground hover:text-foreground"
+                                    >
+                                        <MoreHorizontal class="size-4" />
+                                        <span class="sr-only">Actions</span>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuItem @click="openEditLog(log)">
+                                        <Edit class="mr-2 size-4" />
+                                        {{ t("common.edit") }}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        class="text-destructive focus:text-destructive"
+                                        @click="deleteLog(log._id)"
+                                    >
+                                        <Trash2 class="mr-2 size-4" />
+                                        {{ t("history.delete") }}
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         </div>
                     </div>
                 </div>
@@ -1731,11 +1749,11 @@ onBeforeUnmount(() => {
 
                                 <Button
                                     variant="ghost"
-                                    size="sm"
-                                    class="shrink-0"
+                                    size="icon"
+                                    class="shrink-0 text-muted-foreground transition-transform hover:text-destructive active:scale-90"
                                     @click="removeEditItem(idx)"
                                 >
-                                    {{ t("history.delete") }}
+                                    <X class="size-4" />
                                 </Button>
                             </div>
                         </div>
@@ -1749,9 +1767,7 @@ onBeforeUnmount(() => {
                         >
                             {{ t("record.summary") }}
                         </p>
-                        <div
-                            class="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4"
-                        >
+                        <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
                             <div>
                                 <p class="font-semibold text-foreground">
                                     {{ formattedEditTotals.calories }} kcal

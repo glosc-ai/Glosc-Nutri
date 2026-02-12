@@ -47,15 +47,16 @@ export default defineConfig(async () => ({
         port: 1420,
         strictPort: true,
         host: host || false,
-        proxy: {
-            // Avoid CORS in dev by proxying API calls through the Vite dev server.
-            // Frontend should call relative URLs like `/api/...`.
-            "/api": {
-                target: "http://localhost:3000",
-                changeOrigin: true,
-                secure: false,
-            },
-        },
+        // proxy: {
+        //     // Avoid CORS in dev by proxying API calls through the Vite dev server.
+        //     // Frontend should call relative URLs like `/api/...`.
+        //     "/api": {
+        //         target:
+        //             process.env.VITE_API_BASE_URL || "http://localhost:3000",
+        //         changeOrigin: true,
+        //         secure: false,
+        //     },
+        // },
         hmr: host
             ? {
                   protocol: "ws",

@@ -10,6 +10,7 @@ import {
     getPeriodFromEvent,
     localeToLanguageName,
 } from "~~/server/utils/statsSummary";
+import { webSearch } from "@exalabs/ai-sdk";
 
 export default defineEventHandler(async (event) => {
     const user = await requireUser(event);
@@ -61,18 +62,30 @@ export default defineEventHandler(async (event) => {
         status: statusForAi,
     });
 
+    const foodPreferences = Array.isArray(user?.profile?.foodPreferences)
+        ? user.profile.foodPreferences
+              .map((item: unknown) => String(item || "").trim())
+              .filter(Boolean)
+        : [];
+    const foodPreferencesForAi = foodPreferences.length
+        ? foodPreferences.join(", ")
+        : "none";
+
     const languageName = localeToLanguageName(locale);
 
     const { output } = await generateText({
         model: "google/gemini-3-flash",
         system: `You are a registered dietitian. Always respond in ${languageName}.`,
+        tools: {
+            webSearch: webSearch(),
+        },
         messages: [
             {
                 role: "user",
                 content: [
                     {
                         type: "text",
-                        text: `Analyze the user's food logs for the last ${availableDays} day(s) of available records (within the last ${computed.windowDays} days).\n\nUser profile (may be incomplete):\n- gender: ${user?.profile?.gender || "unknown"}\n- age: ${user?.profile?.age || "unknown"}\n- height_cm: ${user?.profile?.height || "unknown"}\n- weight_kg: ${user?.profile?.weight || "unknown"}\n- activityLevel: ${user?.profile?.activityLevel || "unknown"}\n\nEnergy balance summary (based on available log days):\n- intakeCalories: ${computed.totalCalories}\n- burnCalories: ${burnCaloriesForAi ?? "unknown"}\n- netCalories: ${netCaloriesForAi ?? "unknown"}\n\nFood diary:\n${computed.foodDiary}\n\nReturn: a short nutrition balance assessment, and a concrete next meal recommendation (title + 3-6 items with servings), and 3-6 short suggestions lines for the UI.`,
+                        text: `Analyze the user's food logs for the last ${availableDays} day(s) of available records (within the last ${computed.windowDays} days).\n\nUser profile (may be incomplete):\n- gender: ${user?.profile?.gender || "unknown"}\n- age: ${user?.profile?.age || "unknown"}\n- height_cm: ${user?.profile?.height || "unknown"}\n- weight_kg: ${user?.profile?.weight || "unknown"}\n- activityLevel: ${user?.profile?.activityLevel || "unknown"}\n- foodPreferences: ${foodPreferencesForAi}\n\nEnergy balance summary (based on available log days):\n- intakeCalories: ${computed.totalCalories}\n- burnCalories: ${burnCaloriesForAi ?? "unknown"}\n- netCalories: ${netCaloriesForAi ?? "unknown"}\n\nFood diary:\n${computed.foodDiary}\n\nRules for recommendation:\n1) If foodPreferences is not \"none\", treat it as strict user preference constraints (including dislikes, exclusions, and allergies).\n2) Do not recommend foods that conflict with those constraints.\n3) Prioritize foods and cooking styles that align with those constraints while still addressing nutrition gaps.\n4) Keep servings practical and easy to execute in one next meal.\n\nReturn: a short nutrition balance assessment, and a concrete next meal recommendation (title + 3-6 items with servings), and 3-6 short suggestions lines for the UI.`,
                     },
                 ],
             },

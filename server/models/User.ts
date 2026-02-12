@@ -26,6 +26,7 @@ const UserSchema = new Schema(
                 type: String,
                 enum: ["sedentary", "light", "moderate", "active", "extreme"],
             },
+            foodPreferences: [String],
         },
         goals: {
             dailyCalories: Number,

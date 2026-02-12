@@ -105,6 +105,7 @@
     "record": {
         "title": "拍照记录",
         "subtitle": "上传食物照片，AI 自动识别",
+        "proRequired": "新增记录为 Pro 会员功能，请先升级。",
         "addLog": "新增记录",
         "details": "详情",
         "noLogsForDate": "该日期暂无记录",
@@ -130,6 +131,7 @@
     "recommend": {
         "title": "智能推荐",
         "insight": "营养缺口分析",
+        "proRequired": "智能推荐为 Pro 会员功能，请先升级。",
         "suggestions": "下一餐建议",
         "generateAi": "生成 AI 建议",
         "regenerateAi": "重新生成",
@@ -190,7 +192,12 @@
         "proMembership": "Pro 会员",
         "activeUntil": "有效期至",
         "manageSubscription": "管理订阅",
-        "activityDesc": "选择最符合您日常习惯的选项"
+        "activityDesc": "选择最符合您日常习惯的选项",
+        "foodPreferences": "食物偏好",
+        "foodPreferencesDesc": "添加你的饮食偏好、忌口或过敏项（支持自定义）。",
+        "foodPreferencePlaceholder": "例如：素食主义 / 海鲜过敏 / 不吃香菜 / 喜欢吃辣",
+        "foodPreferencesEmpty": "暂未添加食物偏好",
+        "addPreference": "添加"
     },
     "auth": {
         "email": "邮箱",

@@ -6,12 +6,12 @@ const routes: RouteRecordRaw[] = [
         name: "index",
         component: () => import("../pages/index.vue"),
     },
-    {
-        path: "/dashboard",
-        name: "dashboard",
-        component: () => import("../pages/dashboard.vue"),
-        meta: { requiresAuth: true },
-    },
+    // {
+    //     path: "/dashboard",
+    //     name: "dashboard",
+    //     component: () => import("../pages/dashboard.vue"),
+    //     meta: { requiresAuth: true },
+    // },
     {
         path: "/history",
         name: "history",
@@ -21,13 +21,13 @@ const routes: RouteRecordRaw[] = [
         path: "/record",
         name: "record",
         component: () => import("../pages/record.vue"),
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, requiresPro: true },
     },
     {
         path: "/recommend",
         name: "recommend",
         component: () => import("../pages/recommend.vue"),
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, requiresPro: true },
     },
     {
         path: "/profile",

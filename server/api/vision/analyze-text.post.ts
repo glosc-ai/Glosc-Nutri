@@ -2,6 +2,7 @@ import { createError, getHeader, readBody } from "h3";
 import { requireUser } from "~~/server/utils/auth";
 import { generateText, Output } from "ai";
 import { z } from "zod";
+import { webSearch } from "@exalabs/ai-sdk";
 
 const normalizeLocale = (raw?: string | null) => {
     const value = String(raw || "")
@@ -43,6 +44,9 @@ export default defineEventHandler(async (event) => {
     const { output } = await generateText({
         model: "google/gemini-3-flash",
         system: `You are a nutritionist AI that converts textual meal descriptions into structured nutrition items. Always respond in ${languageName}.`,
+        tools: {
+            webSearch: webSearch(),
+        },
         messages: [
             {
                 role: "user",

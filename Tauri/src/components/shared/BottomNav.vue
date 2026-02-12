@@ -7,7 +7,7 @@ const { t } = useI18n();
 const route = useRoute();
 
 const navItems = computed(() => [
-    { label: t("nav.dashboard"), to: "/dashboard", icon: Home },
+    { label: t("nav.dashboard"), to: "/", icon: Home },
     { label: t("nav.record"), to: "/record", icon: Camera },
     { label: t("nav.recommend"), to: "/recommend", icon: Sparkles },
     { label: t("nav.profile"), to: "/profile", icon: User },

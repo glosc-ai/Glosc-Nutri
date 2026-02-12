@@ -30,6 +30,28 @@ router.beforeEach(async (to) => {
     if (to.meta?.requiresAuth && !session.isAuthenticated) {
         return { path: "/auth/login" };
     }
+
+    if (to.meta?.requiresPro) {
+        if (!session.isAuthenticated) {
+            return { path: "/auth/login" };
+        }
+
+        if (!session.user) {
+            try {
+                await session.loadProfile();
+            } catch {
+                return { path: "/auth/login" };
+            }
+        }
+
+        if (!session.isProMember) {
+            return {
+                path: "/pay",
+                query: { redirect: to.fullPath },
+            };
+        }
+    }
+
     return true;
 });
 app.use(router);

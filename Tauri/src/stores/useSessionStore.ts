@@ -11,6 +11,7 @@ interface UserProfile {
     height?: number;
     weight?: number;
     activityLevel?: "sedentary" | "light" | "moderate" | "active" | "extreme";
+    foodPreferences?: string[];
 }
 
 interface User {
@@ -33,6 +34,7 @@ export const useSessionStore = defineStore("session", () => {
     const token = useStorage<string | null>("auth_token", null);
     const user = ref<User | null>(null);
     const isAuthenticated = computed(() => Boolean(token.value));
+    const isProMember = computed(() => user.value?.membership?.group === "pro");
 
     const authFetch = async <T>(url: string, options: any = {}) => {
         const headers = {
@@ -100,6 +102,7 @@ export const useSessionStore = defineStore("session", () => {
         token,
         user,
         isAuthenticated,
+        isProMember,
         authFetch,
         login,
         register,

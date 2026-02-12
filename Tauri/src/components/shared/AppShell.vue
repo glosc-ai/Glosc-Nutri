@@ -147,43 +147,6 @@ const year = new Date().getFullYear();
                     </div>
                 </div>
             </div>
-
-            <!-- Navigation Bar Container -->
-            <div class="w-full border-t border-border/20 bg-background/40">
-                <div class="mx-auto max-w-7xl px-4 py-2 md:px-10">
-                    <BottomNav />
-                    <!-- <div v-else class="flex items-center justify-center gap-8">
-                        <RouterLink
-                            to="/auth/login"
-                            class="group flex flex-col items-center justify-center gap-1 rounded-3xl py-2.5 transition-all duration-300 text-muted-foreground hover:text-foreground/70"
-                        >
-                            <div
-                                class="relative flex items-center justify-center transition-all duration-300 group-hover:scale-110"
-                            >
-                                <component
-                                    :is="LogIn"
-                                    class="size-5 transition-colors duration-300"
-                                    :stroke-width="2"
-                                />
-                            </div>
-                        </RouterLink>
-                        <RouterLink
-                            to="/pay"
-                            class="group flex flex-col items-center justify-center gap-1 rounded-3xl py-2.5 transition-all duration-300 text-muted-foreground hover:text-foreground/70"
-                        >
-                            <div
-                                class="relative flex items-center justify-center transition-all duration-300 group-hover:scale-110"
-                            >
-                                <component
-                                    :is="CreditCard"
-                                    class="size-5 transition-colors duration-300"
-                                    :stroke-width="2"
-                                />
-                            </div>
-                        </RouterLink>
-                    </div> -->
-                </div>
-            </div>
         </header>
 
         <main class="flex-1 px-4 pt-6 pb-16 md:px-10">
@@ -196,7 +159,7 @@ const year = new Date().getFullYear();
             </div>
         </main>
 
-        <footer class="border-t border-border/40 py-12 bg-background/40">
+        <footer class="border-t border-border/40 py-12 bg-background/40 mb-10">
             <div
                 class="mx-auto max-w-7xl px-6 md:px-10 flex flex-col items-center gap-6"
             >
@@ -208,39 +171,15 @@ const year = new Date().getFullYear();
                         {{ appName }}
                     </h1>
                 </div>
-
-                <div
-                    class="text-center text-sm text-muted-foreground flex flex-col sm:flex-row items-center gap-2 sm:gap-6"
-                >
-                    <span>© 2026-{{ year }} Glosc AI. 保留所有权利。</span>
-                </div>
-                <div class="flex items-center justify-center">
-                    <a
-                        href="https://beian.miit.gov.cn/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="group flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors rounded-full border border-transparent hover:border-border/50 px-3 py-1.5 hover:bg-card/50"
-                        >沪ICP备2026003781号-1</a
-                    >
-                    <div
-                        class="hidden sm:block h-3 w-px bg-border ml-1 mr-1"
-                    ></div>
-
-                    <a
-                        href="https://beian.mps.gov.cn/#/query/webSearch?code=31011202022083"
-                        rel="noopener noreferrer"
-                        target="_blank"
-                        class="group flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors rounded-full border border-transparent hover:border-border/50 px-3 py-1.5 hover:bg-card/50"
-                    >
-                        <img
-                            class="w-4 h-4 opacity-70 group-hover:opacity-100 transition-opacity"
-                            :src="SecurityIcon"
-                            alt=""
-                        />
-                        <span>沪公网安备31011202022083号</span>
-                    </a>
-                </div>
             </div>
         </footer>
+        <!-- Navigation Bar Container -->
+        <div
+            class="fixed bottom-0 z-50 w-full border-t border-border/20 bg-background/40"
+        >
+            <div class="mx-auto max-w-7xl px-4 py-2 md:px-10">
+                <BottomNav />
+            </div>
+        </div>
     </div>
 </template>

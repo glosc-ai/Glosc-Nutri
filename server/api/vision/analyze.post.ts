@@ -1,6 +1,8 @@
 import { createError, getHeader, readBody } from "h3";
 import { requireUser } from "~~/server/utils/auth";
 import { generateText, Output } from "ai";
+import { webSearch } from "@exalabs/ai-sdk";
+
 import { z } from "zod";
 
 const normalizeLocale = (raw?: string | null) => {
@@ -81,6 +83,9 @@ Important:
                 content,
             },
         ],
+        tools: {
+            webSearch: webSearch(),
+        },
         output: Output.object({
             schema: z.object({
                 items: z.array(
