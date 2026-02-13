@@ -6,6 +6,12 @@ const UserSchema = new Schema(
         email: { type: String, required: true, unique: true },
         emailVerified: { type: Boolean, default: false },
         emailVerifiedAt: { type: Date },
+        status: {
+            type: String,
+            enum: ["active", "cancelled"],
+            default: "active",
+        },
+        cancelledAt: { type: Date },
         password: { type: String, required: true },
         membership: {
             group: {

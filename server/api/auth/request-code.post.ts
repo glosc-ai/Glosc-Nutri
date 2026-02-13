@@ -58,6 +58,7 @@ export default defineEventHandler(async (event) => {
 
     await EmailVerification.create({
         email,
+        scene: "register",
         codeHash: hashVerificationCode(code),
         expiresAt,
     });

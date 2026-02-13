@@ -16,6 +16,9 @@ const getLoginErrorMessage = (err: any) => {
     const statusMessage = err?.data?.statusMessage ?? err?.statusMessage;
 
     if (statusCode === 401) return t("auth.invalidCredentials");
+    if (statusCode === 403 && statusMessage === "Account cancelled") {
+        return "账号已注销，无法登录";
+    }
     if (statusMessage === "Invalid credentials")
         return t("auth.invalidCredentials");
 

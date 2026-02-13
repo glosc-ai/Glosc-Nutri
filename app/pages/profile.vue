@@ -473,15 +473,24 @@ const activityOptions = [
                                     : t("common.save")
                             }}
                         </Button>
+                        <div class="flex items-center justify-between">
+                            <NuxtLink
+                                to="/auth/cancel"
+                                class="flex text-[12px] text-red-500"
+                            >
+                                <Info class="size-4" />
+                                申请注销账号
+                            </NuxtLink>
 
-                        <Button
-                            variant="outline"
-                            class="w-full justify-start gap-2 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
-                            @click="session.logout"
-                        >
-                            <LogOut class="size-4" />
-                            {{ t("profile.logout") }}
-                        </Button>
+                            <Button
+                                variant="outline"
+                                class="justify-start gap-2 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                                @click="session.logout"
+                            >
+                                <LogOut class="size-4" />
+                                {{ t("profile.logout") }}
+                            </Button>
+                        </div>
                     </CardContent>
                 </Card>
 

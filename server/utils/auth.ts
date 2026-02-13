@@ -35,6 +35,12 @@ export const requireUser = async (event: any) => {
     if (!user) {
         throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
     }
+    if (user.status === "cancelled") {
+        throw createError({
+            statusCode: 403,
+            statusMessage: "Account cancelled",
+        });
+    }
     event.context.user = user;
     return user;
 };

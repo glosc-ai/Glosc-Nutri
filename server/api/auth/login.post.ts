@@ -29,6 +29,13 @@ export default defineEventHandler(async (event) => {
         });
     }
 
+    if (user.status === "cancelled") {
+        throw createError({
+            statusCode: 403,
+            statusMessage: "Account cancelled",
+        });
+    }
+
     const isValid = await verifyPassword(password, user.password);
     if (!isValid) {
         throw createError({

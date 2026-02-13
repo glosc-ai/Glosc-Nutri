@@ -36,6 +36,7 @@ export default defineEventHandler(async (event) => {
     const now = new Date();
     const verification = await EmailVerification.findOne({
         email,
+        scene: "register",
         usedAt: { $exists: false },
         expiresAt: { $gt: now },
     })

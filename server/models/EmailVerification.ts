@@ -3,6 +3,12 @@ import mongoose, { Schema } from "mongoose";
 const EmailVerificationSchema = new Schema(
     {
         email: { type: String, required: true, index: true },
+        scene: {
+            type: String,
+            enum: ["register", "cancel"],
+            default: "register",
+            index: true,
+        },
         codeHash: { type: String, required: true },
         expiresAt: { type: Date, required: true },
         usedAt: { type: Date },
