@@ -1,7 +1,8 @@
-import mongoose, { Schema } from "mongoose";
+import { defineMongooseModel } from "#nuxt/mongoose";
 
-const UserSchema = new Schema(
-    {
+const UserModel = defineMongooseModel({
+    name: "User",
+    schema: {
         username: { type: String, required: true, unique: true },
         email: { type: String, required: true, unique: true },
         emailVerified: { type: Boolean, default: false },
@@ -42,13 +43,9 @@ const UserSchema = new Schema(
             carbRatio: Number,
         },
         healthPoints: { type: Number, default: 100 },
-        badges: [{ type: Schema.Types.ObjectId, ref: "Badge" }],
-    },
-    { timestamps: true },
-);
-
-const UserModel =
-    (mongoose.models.User as mongoose.Model<any> | undefined) ||
-    mongoose.model("User", UserSchema);
+        badges: [{ type: "ObjectId", ref: "Badge" }],
+    } as any,
+    options: { timestamps: true },
+});
 
 export default UserModel;

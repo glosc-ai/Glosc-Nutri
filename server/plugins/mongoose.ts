@@ -2,7 +2,7 @@ import { assertMongoConfigured } from "~~/server/utils/db";
 
 export default defineNitroPlugin(async () => {
     const config = useRuntimeConfig();
-    if (!config.mongoUri) {
+    if (!config.mongodbUri) {
         return;
     }
     await assertMongoConfigured();

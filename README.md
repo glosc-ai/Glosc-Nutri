@@ -29,11 +29,11 @@ Start the development server on `http://localhost:3000`:
 Create a `.env` file in the project root before calling backend APIs:
 
 ```bash
-MONGO_URI=mongodb+srv://<user>:<password>@<cluster>/<database>?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>?retryWrites=true&w=majority
 JWT_SECRET=your-secret
 ```
 
-If `MONGO_URI` is missing or MongoDB is unavailable, server endpoints that require database access will return `503`.
+If `MONGODB_URI` is missing or MongoDB is unavailable, server endpoints that require database access will return `503`.
 
 ```bash
 # npm

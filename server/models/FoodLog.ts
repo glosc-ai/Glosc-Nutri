@@ -1,8 +1,9 @@
-import mongoose, { Schema } from "mongoose";
+import { defineMongooseModel } from "#nuxt/mongoose";
 
-const FoodLogSchema = new Schema(
-    {
-        userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+const FoodLogModel = defineMongooseModel({
+    name: "FoodLog",
+    schema: {
+        userId: { type: "ObjectId", ref: "User", required: true },
         type: {
             type: String,
             enum: ["breakfast", "lunch", "dinner", "snack"],
@@ -38,11 +39,7 @@ const FoodLogSchema = new Schema(
         healthScore: { type: Number, default: 0 },
         loggedAt: { type: Date, default: Date.now },
     },
-    { timestamps: true },
-);
-
-const FoodLogModel =
-    (mongoose.models.FoodLog as mongoose.Model<any> | undefined) ||
-    mongoose.model("FoodLog", FoodLogSchema);
+    options: { timestamps: true },
+});
 
 export default FoodLogModel;

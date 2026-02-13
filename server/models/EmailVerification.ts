@@ -1,7 +1,8 @@
-import mongoose, { Schema } from "mongoose";
+import { defineMongooseModel } from "#nuxt/mongoose";
 
-const EmailVerificationSchema = new Schema(
-    {
+const EmailVerificationModel = defineMongooseModel({
+    name: "EmailVerification",
+    schema: {
         email: { type: String, required: true, index: true },
         scene: {
             type: String,
@@ -14,13 +15,10 @@ const EmailVerificationSchema = new Schema(
         usedAt: { type: Date },
         attempts: { type: Number, default: 0 },
     },
-    { timestamps: true },
-);
-
-EmailVerificationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-
-const EmailVerificationModel =
-    (mongoose.models.EmailVerification as mongoose.Model<any> | undefined) ||
-    mongoose.model("EmailVerification", EmailVerificationSchema);
+    options: { timestamps: true },
+    hooks(schema) {
+        schema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+    },
+});
 
 export default EmailVerificationModel;

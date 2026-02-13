@@ -1,8 +1,9 @@
-import mongoose, { Schema } from "mongoose";
+import { defineMongooseModel } from "#nuxt/mongoose";
 
-const PaymentOrderSchema = new Schema(
-    {
-        userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+const PaymentOrderModel = defineMongooseModel({
+    name: "PaymentOrder",
+    schema: {
+        userId: { type: "ObjectId", ref: "User", required: true },
         plan: {
             type: String,
             enum: ["monthly", "annual", "trial3d", "test"],
@@ -20,15 +21,11 @@ const PaymentOrderSchema = new Schema(
         alipayTradeNo: String,
         payUrl: String,
         paidAt: Date,
-        rawNotify: Schema.Types.Mixed,
-        rawQuery: Schema.Types.Mixed,
+        rawNotify: Object,
+        rawQuery: Object,
         fulfilledAt: Date,
     },
-    { timestamps: true },
-);
-
-const PaymentOrderModel =
-    (mongoose.models.PaymentOrder as mongoose.Model<any> | undefined) ||
-    mongoose.model("PaymentOrder", PaymentOrderSchema);
+    options: { timestamps: true },
+});
 
 export default PaymentOrderModel;

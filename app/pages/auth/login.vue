@@ -14,6 +14,8 @@ const loginError = ref("");
 const getLoginErrorMessage = (err: any) => {
     const statusCode = err?.statusCode ?? err?.data?.statusCode;
     const statusMessage = err?.data?.statusMessage ?? err?.statusMessage;
+    const fallbackMessage =
+        err?.data?.message || err?.message || t("auth.loginFailed");
 
     if (statusCode === 401) return t("auth.invalidCredentials");
     if (statusCode === 403 && statusMessage === "Account cancelled") {
@@ -22,12 +24,7 @@ const getLoginErrorMessage = (err: any) => {
     if (statusMessage === "Invalid credentials")
         return t("auth.invalidCredentials");
 
-    return (
-        statusMessage ||
-        err?.data?.message ||
-        err?.message ||
-        t("auth.loginFailed")
-    );
+    return statusMessage || fallbackMessage;
 };
 
 const submit = async () => {

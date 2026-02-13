@@ -1,17 +1,14 @@
-import mongoose, { Schema } from "mongoose";
+import { defineMongooseModel } from "#nuxt/mongoose";
 
-const BadgeSchema = new Schema(
-    {
+const BadgeModel = defineMongooseModel({
+    name: "Badge",
+    schema: {
         name: String,
         description: String,
         image: String,
         criteria: String,
     },
-    { timestamps: true },
-);
-
-const BadgeModel =
-    (mongoose.models.Badge as mongoose.Model<any> | undefined) ||
-    mongoose.model("Badge", BadgeSchema);
+    options: { timestamps: true },
+});
 
 export default BadgeModel;

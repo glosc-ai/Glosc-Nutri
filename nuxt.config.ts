@@ -10,7 +10,22 @@ export default defineNuxtConfig({
     },
     ssr: true,
     components: [{ path: "~/components/ui", pathPrefix: false }],
-    modules: ["shadcn-nuxt", "@pinia/nuxt", "@nuxtjs/i18n", "@nuxtjs/seo"],
+    modules: [
+        "shadcn-nuxt",
+        "@pinia/nuxt",
+        "@nuxtjs/i18n",
+        "@nuxtjs/seo",
+        "nuxt-mongoose",
+    ],
+    mongoose: {
+        uri: process.env.MONGODB_URI,
+        options: {
+            appName: "glosc-nutri",
+            maxIdleTimeMS: 5000,
+        },
+        modelsDir: "models",
+        devtools: true,
+    },
     shadcn: {
         /**
          * Prefix for all the imported component.
@@ -27,7 +42,7 @@ export default defineNuxtConfig({
     },
     runtimeConfig: {
         jwtSecret: process.env.JWT_SECRET || "dev-secret",
-        mongoUri: process.env.MONGO_URI || "",
+        mongodbUri: process.env.MONGODB_URI || "",
         openaiApiKey: process.env.OPENAI_API_KEY || "",
         alipayAppId: process.env.ALIPAY_APP_ID || "",
         alipayPrivateKey: process.env.ALIPAY_PRIVATE_KEY || "",
