@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
         });
     }
 
-    assertMongoConfigured();
+    await assertMongoConfigured();
 
     const email = String(user.email || "")
         .trim()

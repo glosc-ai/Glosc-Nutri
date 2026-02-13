@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
         return "fail";
     }
 
-    assertMongoConfigured();
+    await assertMongoConfigured();
 
     const order = await PaymentOrder.findOne({ outTradeNo });
     if (!order) {

@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
         });
     }
 
-    assertMongoConfigured();
+    await assertMongoConfigured();
 
     const order = await PaymentOrder.findOne({
         userId: user._id,

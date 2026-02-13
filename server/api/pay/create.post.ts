@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 400, statusMessage: "Invalid plan" });
     }
 
-    assertMongoConfigured();
+    await assertMongoConfigured();
 
     const outTradeNo = generateOutTradeNo();
 

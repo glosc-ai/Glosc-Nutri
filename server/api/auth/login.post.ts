@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
         });
     }
 
-    assertMongoConfigured();
+    await assertMongoConfigured();
 
     const user = await User.findOne({ email });
     if (!user) {

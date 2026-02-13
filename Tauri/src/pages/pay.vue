@@ -17,7 +17,7 @@ const router = useRouter();
 const isClient = typeof window !== "undefined";
 
 const isDialogOpen = ref(false);
-const selectedPlan = ref("annual");
+const selectedPlan = ref("trial3d");
 const isCreating = ref(false);
 const isChecking = ref(false);
 const payUrl = ref("");

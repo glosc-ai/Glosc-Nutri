@@ -1,12 +1,9 @@
-import mongoose from "mongoose";
+import { assertMongoConfigured } from "~~/server/utils/db";
 
 export default defineNitroPlugin(async () => {
     const config = useRuntimeConfig();
     if (!config.mongoUri) {
         return;
     }
-    if (mongoose.connection.readyState === 1) {
-        return;
-    }
-    await mongoose.connect(config.mongoUri);
+    await assertMongoConfigured();
 });

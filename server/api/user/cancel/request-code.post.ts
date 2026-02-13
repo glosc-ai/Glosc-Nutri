@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
     const user = await requireUser(event);
     const EmailVerificationModel = EmailVerification as any;
 
-    assertMongoConfigured();
+    await assertMongoConfigured();
 
     if (!canSendEmail()) {
         throw createError({
