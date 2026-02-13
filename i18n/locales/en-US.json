@@ -1,4 +1,4 @@
-{
+﻿{
     "app": {
         "name": "Glosc Nutri",
         "tagline": "Smart nutrition companion",
@@ -12,7 +12,10 @@
         "record": "Record",
         "recommend": "Recommend",
         "profile": "Profile",
-        "pay": "Billing"
+        "pay": "Upgrade",
+        "login": "Sign in",
+        "register": "Sign up",
+        "download": "Download"
     },
     "dashboard": {
         "title": "Today Dashboard",
@@ -28,21 +31,46 @@
         "viewMore": "View details"
     },
     "home": {
-        "title": "Start eating smarter today",
-        "subtitle": "Photo logging, nutrition breakdown, a health score, and personalized suggestions.",
+        "title": "Glosc Nutri Downloads & Membership",
+        "subtitle": "This website now keeps only essential account features: sign in, sign up, upgrade membership, and download the client.",
+        "heroTitle": "Eat Healthy, Live Better",
+        "heroSubtitle": "Your AI nutrition companion. Snap a photo to track calories and get expert advice.",
+        "featuresTitle": "Why Choose Glosc Nutri?",
+        "featuresSubtitle": "Scientifically manage your diet",
         "ctaDashboard": "Go to dashboard",
         "ctaLogin": "Sign in",
         "ctaRegister": "Sign up",
+        "ctaPay": "Upgrade Membership",
+        "ctaDownload": "Free Download",
+        "ctaLearnMore": "Learn More",
         "ctaRecord": "Start logging",
         "ctaRecommend": "View recommendations",
-        "featureRecordTitle": "Fast logging",
-        "featureRecordDesc": "Upload a photo or enter items manually in seconds.",
+        "platformTitle": "Supported Client Platforms",
+        "platformSubtitle": "The client app is available for the following systems:",
+        "platformWindows": "Windows",
+        "platformMac": "macOS",
+        "platformLinux": "Linux",
+        "platformAndroid": "Android",
+        "featureRecordTitle": "AI Camera Log",
+        "featureRecordDesc": "Snap a photo for instant calorie & nutrient recognition. No manual entry needed.",
         "manualInput": "Manual food input",
         "manualHint": "Multiple items supported. Separate by comma or new line. You can include portions, e.g. chicken breast 150g.",
         "manualPlaceholder": "e.g. milk 250ml\nbanana 1\noats 40g",
         "manualAnalyze": "AI nutrition",
-        "featureRecommendTitle": "Smart suggestions",
-        "featureRecommendDesc": "Get next-meal ideas based on your nutrition gaps."
+        "featureRecommendTitle": "Smart Suggestions",
+        "featureRecommendDesc": "Get next-meal ideas based on your nutritional gaps.",
+        "featAnalysisTitle": "Deep Nutrition Analysis",
+        "featAnalysisDesc": "Go beyond calories. Track protein, carbs, and fats balance with detailed reports.",
+        "featTrackingTitle": "Progress Tracking",
+        "featTrackingDesc": "Visualize your weight and diet history to stay on top of your health goals.",
+        "testimonialTitle": "Testimonials",
+        "testimonialSubtitle": "What our users say",
+        "testimonial1": "\"The best nutrition tracker I've ever used. The AI camera is a game changer!\"",
+        "testimonialAuthor1": "Mike",
+        "testimonial2": "\"Beautiful interface and so easy to use. Love the minimalism.\"",
+        "testimonialAuthor2": "Sarah",
+        "testimonial3": "\"Helped me lose 5kg in a month. Highly recommended!\"",
+        "testimonialAuthor3": "John"
     },
     "record": {
         "title": "Photo Log",
@@ -96,6 +124,10 @@
         "age": "Age",
         "height": "Height",
         "weight": "Weight",
+        "birthday": "Birthday",
+        "birthdayPlaceholder": "Select your birthday",
+        "starSign": "Star Sign",
+        "chineseZodiac": "Chinese Zodiac",
         "activity": "Activity",
         "loginDescription": "Access your saved data and personalized recommendations.",
         "registerDescription": "Create a new account to start your health journey today.",
@@ -128,14 +160,18 @@
         "proMembership": "Pro Membership",
         "activeUntil": "Active Until",
         "manageSubscription": "Manage Subscription",
-        "activityDesc": "Select the option that best describes your daily routine"
+        "activityDesc": "Select the option that best describes your daily routine",
+        "autoSaveEnabled": "Auto-save enabled",
+        "autoSaving": "Saving...",
+        "autoSaved": "Saved",
+        "autoSaveFailed": "Save failed"
     },
     "pay": {
         "title": "Upgrade to Pro",
         "subtitle": "Unlock all premium features for your healthy journey",
         "successTitle": "Payment Successful!",
         "successSubtitle": "Thank you for subscribing. You are now a Pro member.",
-        "backToProfile": "Back to Profile",
+        "backToProfile": "Go to Downloads",
         "statusPro": "Pro Member",
         "expiresAt": "Expires on: {date}",
         "continuous": {
@@ -159,7 +195,7 @@
         "trial3d": {
             "title": "3-Day Trial",
             "desc": "Try it out, cancel anytime",
-            "price": "¥3",
+            "price": "楼3",
             "period": "/ 3 days"
         },
         "featureTitle": "Why become a Pro?",
@@ -168,7 +204,7 @@
         "feature3": "Exclusive dietary recommendations",
         "feature4": "Ad-free experience",
         "cta": "Pay Now",
-        "back": "Back to Profile",
+        "back": "Back to Downloads",
         "paymentTitle": "Checkout",
         "paymentMethod": "Select payment method",
         "alipay": "Alipay",
@@ -186,6 +222,27 @@
         "secureBadge": "100% Secure Payment",
         "trialTitle": "Risk-free trial",
         "trialDesc": "Cancel your subscription at any time from your profile. No questions asked."
+    },
+    "download": {
+        "title": "Download Client",
+        "heroTitle": "Health on the Go",
+        "heroSubtitle": "Download once, sync everywhere. Keep your healthy habits seamless.",
+        "windows": "Download for Windows",
+        "mac": "Download for macOS",
+        "android": "Download for Android",
+        "linux": "Download for Linux",
+        "ios": "Download for iOS",
+        "platformWindows": "Windows",
+        "platformMac": "macOS",
+        "platformLinux": "Linux",
+        "platformAndroid": "Android",
+        "platformIos": "iOS",
+        "supportedVersions": "Supported versions:",
+        "qrDescription": "Use your phone camera to scan the code and download the app directly to your device.",
+        "scanQr": "Scan to Download",
+        "version": "Latest: v1.0.0",
+        "redirecting": "Redirecting to GitHub Releases...",
+        "openNow": "Go to GitHub Releases"
     },
     "auth": {
         "email": "Email",
@@ -212,6 +269,7 @@
         "details": "Details"
     },
     "common": {
+        "login": "Sign in",
         "save": "Save",
         "cancel": "Cancel",
         "edit": "Edit",

@@ -56,6 +56,12 @@ const routes: RouteRecordRaw[] = [
         name: "register",
         component: () => import("../pages/auth/register.vue"),
     },
+    {
+        path: "/auth/cancel",
+        name: "cancel",
+        component: () => import("../pages/auth/cancel.vue"),
+        meta: { requiresAuth: true },
+    },
 ];
 
 export default routes;

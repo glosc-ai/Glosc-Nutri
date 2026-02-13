@@ -73,7 +73,7 @@ onMounted(async () => {
         </div>
 
         <Button size="lg" class="group gap-2 rounded-full px-8" as-child>
-            <NuxtLink to="/profile">
+            <NuxtLink to="/download">
                 {{ t("pay.backToProfile") }}
                 <ArrowRight
                     class="h-4 w-4 transition-transform group-hover:translate-x-1"

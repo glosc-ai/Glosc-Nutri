@@ -33,7 +33,7 @@ const submit = async () => {
     isLoading.value = true;
     try {
         await session.register({ ...form });
-        await router.push("/profile");
+        await router.push("/pay");
     } finally {
         isLoading.value = false;
     }

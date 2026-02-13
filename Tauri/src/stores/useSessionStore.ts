@@ -7,6 +7,7 @@ interface UserProfile {
     nickname?: string;
     avatar?: string;
     gender?: "male" | "female" | "other";
+    birthday?: string;
     age?: number;
     height?: number;
     weight?: number;
@@ -18,6 +19,7 @@ interface User {
     id: string;
     email: string;
     username: string;
+    status?: "active" | "cancelled";
     profile: UserProfile;
     membership?: {
         group: "free" | "pro";
@@ -43,7 +45,21 @@ export const useSessionStore = defineStore("session", () => {
         if (token.value) {
             headers.Authorization = `Bearer ${token.value}`;
         }
-        return await apiFetch<T>(url, { ...options, headers });
+        try {
+            return await apiFetch<T>(url, { ...options, headers });
+        } catch (err: any) {
+            const statusCode = err?.statusCode ?? err?.data?.statusCode;
+            const statusMessage =
+                err?.data?.statusMessage ?? err?.statusMessage;
+
+            if (
+                statusCode === 401 ||
+                (statusCode === 403 && statusMessage === "Account cancelled")
+            ) {
+                logout();
+            }
+            throw err;
+        }
     };
 
     const login = async (payload: { email: string; password: string }) => {
@@ -71,6 +87,19 @@ export const useSessionStore = defineStore("session", () => {
 
     const requestEmailCode = async (payload: { email: string }) => {
         return await apiFetch("/api/auth/request-code", {
+            method: "POST",
+            body: payload,
+        });
+    };
+
+    const requestCancelCode = async () => {
+        return await authFetch("/api/user/cancel/request-code", {
+            method: "POST",
+        });
+    };
+
+    const cancelAccount = async (payload: { code: string }) => {
+        return await authFetch("/api/user/cancel", {
             method: "POST",
             body: payload,
         });
@@ -107,6 +136,8 @@ export const useSessionStore = defineStore("session", () => {
         login,
         register,
         requestEmailCode,
+        requestCancelCode,
+        cancelAccount,
         loadProfile,
         updateProfile,
         logout,

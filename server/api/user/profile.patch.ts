@@ -9,6 +9,7 @@ export default defineEventHandler(async (event) => {
     const profileUpdate = {
         nickname: body?.nickname,
         gender: body?.gender,
+        birthday: body?.birthday,
         age: body?.age,
         height: body?.height,
         weight: body?.weight,

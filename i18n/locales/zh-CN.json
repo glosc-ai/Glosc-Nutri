@@ -1,4 +1,4 @@
-{
+﻿{
     "app": {
         "name": "Glosc Nutri",
         "tagline": "您的专属营养师",
@@ -10,7 +10,10 @@
         "record": "记录",
         "recommend": "推荐",
         "profile": "我的",
-        "pay": "订阅"
+        "pay": "升级会员",
+        "login": "登录",
+        "register": "注册",
+        "download": "下载客户端"
     },
     "dashboard": {
         "title": "仪表盘",
@@ -26,13 +29,26 @@
         "viewMore": "查看详情"
     },
     "home": {
-        "title": "智能饮食，从这一餐开始",
-        "subtitle": "Glosc Nutri 采用先进的 AI 视觉识别技术，只需拍照即可分析食物热量与营养成分，它将成为您的专属营养师，为您提供个性化的健康建议。",
+        "title": "Glosc Nutri 客户端下载与会员服务",
+        "subtitle": "网站仅保留账号与会员服务能力：登录、注册、升级会员、下载客户端。",
+        "heroTitle": "吃得健康，活得更好",
+        "heroSubtitle": "你的 AI 营养助手。拍照识别食物热量，获得专业饮食建议。",
+        "featuresTitle": "为什么选择 Glosc Nutri？",
+        "featuresSubtitle": "科学管理你的每日饮食",
         "ctaDashboard": "进入仪表盘",
         "ctaLogin": "登录",
         "ctaRegister": "注册",
+        "ctaPay": "升级会员",
+        "ctaDownload": "下载客户端",
+        "ctaLearnMore": "了解更多",
         "ctaRecord": "开始记录",
         "ctaRecommend": "查看推荐",
+        "platformTitle": "客户端支持平台",
+        "platformSubtitle": "下载并安装客户端后，可在以下系统使用：",
+        "platformWindows": "Windows",
+        "platformMac": "macOS",
+        "platformLinux": "Linux",
+        "platformAndroid": "Android",
         "featureRecordTitle": "AI 拍照识别",
         "featureRecordDesc": "无需手动输入，拍照即可自动识别食物种类与分量，精准计算卡路里。",
         "featureRecommendTitle": "智能建议",
@@ -40,14 +56,22 @@
         "featAnalysisTitle": "营养深度分析",
         "featAnalysisDesc": "不仅仅是热量，更关注蛋白质、碳水、脂肪的均衡摄入，生成多维营养报告。",
         "featTrackingTitle": "数据追踪",
-        "featTrackingDesc": "长期记录体重与饮食变化，可视化图表助您掌控健康趋势。"
+        "featTrackingDesc": "长期记录体重与饮食变化，可视化图表助您掌控健康趋势。",
+        "testimonialTitle": "用户评价",
+        "testimonialSubtitle": "听听大家怎么说",
+        "testimonial1": "\"这是我用过最好的营养记录应用，AI 拍照识别太好用了！\"",
+        "testimonialAuthor1": "Mike",
+        "testimonial2": "\"界面很好看，操作也非常简单，极简风格我很喜欢。\"",
+        "testimonialAuthor2": "Sarah",
+        "testimonial3": "\"一个月帮我减了 5kg，真的值得推荐！\"",
+        "testimonialAuthor3": "John"
     },
     "pay": {
         "title": "升级 Pro 会员",
         "subtitle": "解锁全部高级功能，开启您的健康饮食之旅",
         "successTitle": "支付成功！",
         "successSubtitle": "感谢您的订阅，您已升级为 Pro 会员。",
-        "backToProfile": "返回个人中心",
+        "backToProfile": "前往客户端下载",
         "statusPro": "Pro 会员",
         "expiresAt": "有效期至：{date}",
         "continuous": {
@@ -80,7 +104,7 @@
         "feature3": "专属健康分与改进建议",
         "feature4": "历史数据无限期保存",
         "cta": "立即开通",
-        "back": "返回",
+        "back": "返回下载页",
         "dialogTitle": "开通成功",
         "dialogBody": "支付接口尚未实现：这里仅完成了页面的前端展示与交互占位。",
         "dialogClose": "我知道了",
@@ -101,6 +125,27 @@
         "secureBadge": "100% 安全支付",
         "trialTitle": "无忧试用",
         "trialDesc": "可随时在个人主页一键取消订阅，无需任何理由。"
+    },
+    "download": {
+        "title": "下载客户端",
+        "heroTitle": "随时随地，健康同行",
+        "heroSubtitle": "一次下载，多端同步。让健康习惯无缝延续。",
+        "windows": "下载 Windows 版",
+        "mac": "下载 macOS 版",
+        "android": "下载 Android 版",
+        "linux": "下载 Linux 版",
+        "ios": "下载 iOS 版",
+        "platformWindows": "Windows",
+        "platformMac": "macOS",
+        "platformLinux": "Linux",
+        "platformAndroid": "Android",
+        "platformIos": "iOS",
+        "supportedVersions": "支持版本：",
+        "qrDescription": "使用手机相机扫码，直接在移动设备上下载应用。",
+        "scanQr": "扫码下载",
+        "version": "最新版本：v1.0.0",
+        "redirecting": "正在跳转到 GitHub Releases 下载页面...",
+        "openNow": "立即下载"
     },
     "record": {
         "title": "拍照记录",
@@ -158,6 +203,10 @@
         "age": "年龄",
         "height": "身高",
         "weight": "体重",
+        "birthday": "生日",
+        "birthdayPlaceholder": "请选择生日",
+        "starSign": "星座",
+        "chineseZodiac": "生肖",
         "activity": "活动水平",
         "loginDescription": "访问您的保存数据和个性化推荐。",
         "registerDescription": "创建一个新账户，开启您的健康之旅。",
@@ -190,7 +239,11 @@
         "proMembership": "Pro 会员",
         "activeUntil": "有效期至",
         "manageSubscription": "管理订阅",
-        "activityDesc": "选择最符合您日常习惯的选项"
+        "activityDesc": "选择最符合您日常习惯的选项",
+        "autoSaveEnabled": "已开启自动保存",
+        "autoSaving": "保存中...",
+        "autoSaved": "已保存",
+        "autoSaveFailed": "保存失败"
     },
     "auth": {
         "email": "邮箱",
@@ -217,6 +270,7 @@
         "details": "营养详情"
     },
     "common": {
+        "login": "登录",
         "save": "保存",
         "cancel": "取消",
         "edit": "编辑",

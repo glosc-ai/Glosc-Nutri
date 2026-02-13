@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
                     class="px-0 text-muted-foreground hover:text-foreground"
                     as-child
                 >
-                    <NuxtLink to="/profile">{{ t("pay.back") }}</NuxtLink>
+                    <NuxtLink to="/download">{{ t("pay.back") }}</NuxtLink>
                 </Button>
             </div>
         </div>

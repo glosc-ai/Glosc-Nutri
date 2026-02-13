@@ -62,6 +62,9 @@ declare module 'vue' {
     DropdownMenuSubContent: typeof import('./components/ui/dropdown-menu/DropdownMenuSubContent.vue')['default']
     DropdownMenuSubTrigger: typeof import('./components/ui/dropdown-menu/DropdownMenuSubTrigger.vue')['default']
     DropdownMenuTrigger: typeof import('./components/ui/dropdown-menu/DropdownMenuTrigger.vue')['default']
+    Field: typeof import('./components/ui/field/Field.vue')['default']
+    FieldDescription: typeof import('./components/ui/field/FieldDescription.vue')['default']
+    FieldLabel: typeof import('./components/ui/field/FieldLabel.vue')['default']
     FoodCard: typeof import('./components/shared/FoodCard.vue')['default']
     Input: typeof import('./components/ui/input/Input.vue')['default']
     Label: typeof import('./components/ui/label/Label.vue')['default']
@@ -96,6 +99,10 @@ declare module 'vue' {
     TableHead: typeof import('./components/ui/table/TableHead.vue')['default']
     TableHeader: typeof import('./components/ui/table/TableHeader.vue')['default']
     TableRow: typeof import('./components/ui/table/TableRow.vue')['default']
+    Tabs: typeof import('./components/ui/tabs/Tabs.vue')['default']
+    TabsContent: typeof import('./components/ui/tabs/TabsContent.vue')['default']
+    TabsList: typeof import('./components/ui/tabs/TabsList.vue')['default']
+    TabsTrigger: typeof import('./components/ui/tabs/TabsTrigger.vue')['default']
   }
 }
 
@@ -151,6 +158,9 @@ declare global {
   const DropdownMenuSubContent: typeof import('./components/ui/dropdown-menu/DropdownMenuSubContent.vue')['default']
   const DropdownMenuSubTrigger: typeof import('./components/ui/dropdown-menu/DropdownMenuSubTrigger.vue')['default']
   const DropdownMenuTrigger: typeof import('./components/ui/dropdown-menu/DropdownMenuTrigger.vue')['default']
+  const Field: typeof import('./components/ui/field/Field.vue')['default']
+  const FieldDescription: typeof import('./components/ui/field/FieldDescription.vue')['default']
+  const FieldLabel: typeof import('./components/ui/field/FieldLabel.vue')['default']
   const FoodCard: typeof import('./components/shared/FoodCard.vue')['default']
   const Input: typeof import('./components/ui/input/Input.vue')['default']
   const Label: typeof import('./components/ui/label/Label.vue')['default']
@@ -185,4 +195,8 @@ declare global {
   const TableHead: typeof import('./components/ui/table/TableHead.vue')['default']
   const TableHeader: typeof import('./components/ui/table/TableHeader.vue')['default']
   const TableRow: typeof import('./components/ui/table/TableRow.vue')['default']
+  const Tabs: typeof import('./components/ui/tabs/Tabs.vue')['default']
+  const TabsContent: typeof import('./components/ui/tabs/TabsContent.vue')['default']
+  const TabsList: typeof import('./components/ui/tabs/TabsList.vue')['default']
+  const TabsTrigger: typeof import('./components/ui/tabs/TabsTrigger.vue')['default']
 }

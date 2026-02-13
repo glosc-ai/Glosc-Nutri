@@ -32,6 +32,7 @@ import {
     Edit,
 } from "lucide-vue-next";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -508,6 +509,7 @@ const isLoading = ref(false);
 const analysis = ref<VisionResponse["data"] | null>(null);
 const isAddOpen = ref(false);
 const manualText = ref("");
+const addInputMode = ref<"image" | "manual">("image");
 const logDate = ref(format(selectedDate.value, "yyyy-MM-dd"));
 const logTime = ref(format(new Date(), "HH:mm"));
 
@@ -606,6 +608,7 @@ const clearPreviewUrl = () => {
 
 const setSelectedFile = (file: File) => {
     if (!file.type?.startsWith("image/")) return;
+    addInputMode.value = "image";
     selectedFile.value = file;
     manualText.value = "";
     clearPreviewUrl();
@@ -655,6 +658,7 @@ const analyze = async () => {
     }
     const file = selectedFile.value;
     if (!file) return;
+    addInputMode.value = "image";
     isLoading.value = true;
     try {
         const image = await toBase64(file);
@@ -679,6 +683,7 @@ const analyzeText = async () => {
     const text = manualText.value.trim();
     if (!text) return;
 
+    addInputMode.value = "manual";
     isLoading.value = true;
     try {
         // Manual mode: clear image preview to avoid mixed sources.
@@ -749,6 +754,7 @@ watch(
             analysis.value = null;
             selectedFile.value = null;
             manualText.value = "";
+            addInputMode.value = "image";
             clearPreviewUrl();
             isDragOver.value = false;
             isLoading.value = false;
@@ -860,193 +866,228 @@ onBeforeUnmount(() => {
                                 </div>
                             </div>
 
-                            <div
-                                class="group relative flex h-64 w-full cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-muted-foreground/25 bg-muted/10 transition-all hover:border-brand/50 hover:bg-brand/5"
-                                :class="
-                                    isDragOver
-                                        ? 'border-brand bg-brand/10 ring-4 ring-brand/10'
-                                        : ''
-                                "
-                                @dragover.prevent="onDragOver"
-                                @dragleave.prevent="onDragLeave"
-                                @drop.prevent="onDrop"
-                                @click="!previewUrl && pickFile()"
+                            <Tabs
+                                v-model="addInputMode"
+                                default-value="image"
+                                class="w-full"
                             >
-                                <img
-                                    v-if="previewUrl"
-                                    :src="previewUrl"
-                                    alt="Preview"
-                                    class="h-full w-full rounded-[20px] object-cover shadow-sm transition-transform group-hover:scale-[1.02]"
-                                />
-                                <div
-                                    v-else
-                                    class="flex flex-col items-center gap-4 text-muted-foreground transition-colors group-hover:text-brand"
-                                >
-                                    <div
-                                        class="rounded-full bg-background p-4 shadow-sm ring-1 ring-border"
-                                    >
-                                        <UploadCloud class="size-8" />
-                                    </div>
-                                    <div
-                                        class="flex flex-col items-center gap-1 text-center"
-                                    >
-                                        <p class="text-sm font-semibold">
-                                            {{ t("record.upload") }}
-                                        </p>
-                                        <p
-                                            class="text-xs text-muted-foreground/70"
-                                        >
-                                            Drag & drop or click to upload
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <button
-                                    v-if="previewUrl"
-                                    @click.stop="clearPreviewUrl"
-                                    class="absolute top-2 right-2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70 backdrop-blur-sm"
-                                >
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width="16"
-                                        height="16"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                    >
-                                        <path d="M18 6 6 18" />
-                                        <path d="m6 6 12 12" />
-                                    </svg>
-                                </button>
-                            </div>
-
-                            <input
-                                ref="fileInput"
-                                type="file"
-                                accept="image/*"
-                                class="hidden"
-                                @change="onFileChange"
-                            />
-                            <input
-                                ref="cameraInput"
-                                type="file"
-                                accept="image/*"
-                                capture="environment"
-                                class="hidden"
-                                @change="onCameraChange"
-                            />
-
-                            <div
-                                class="flex flex-col gap-3 sm:flex-row sm:items-center"
-                            >
-                                <div class="grid w-full grid-cols-2 gap-3">
-                                    <Button
-                                        variant="outline"
-                                        class="h-11"
-                                        @click="pickFile"
-                                    >
-                                        <UploadCloud class="mr-2 h-4 w-4" />
+                                <TabsList>
+                                    <TabsTrigger value="image">
                                         {{ t("record.upload") }}
-                                    </Button>
-                                    <Button
-                                        variant="outline"
-                                        class="h-11"
-                                        @click="pickCamera"
-                                    >
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            width="16"
-                                            height="16"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            class="mr-2"
-                                        >
-                                            <path
-                                                d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
-                                            />
-                                            <circle cx="12" cy="13" r="3" />
-                                        </svg>
-                                        {{ t("record.takePhoto") }}
-                                    </Button>
-                                </div>
-                                <Button
-                                    class="h-11 w-full px-8 font-semibold shadow-lg shadow-brand/20 transition-all hover:scale-105 active:scale-95 disabled:hover:scale-100 sm:w-auto"
-                                    :disabled="!previewUrl || isLoading"
-                                    @click="analyze"
-                                >
-                                    <span
-                                        v-if="isLoading"
-                                        class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-                                    />
-                                    <svg
-                                        v-else
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width="16"
-                                        height="16"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        class="mr-2"
-                                    >
-                                        <path
-                                            d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"
-                                        />
-                                    </svg>
-                                    {{ t("record.analyze") }}
-                                </Button>
-                            </div>
+                                    </TabsTrigger>
+                                    <TabsTrigger value="manual">
+                                        {{ t("record.manualInput") }}
+                                    </TabsTrigger>
+                                </TabsList>
 
-                            <div
-                                class="rounded-3xl border border-border bg-muted/20 p-4"
-                            >
-                                <div
-                                    class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
-                                >
-                                    <div class="space-y-1">
-                                        <p
-                                            class="text-sm font-semibold text-foreground"
-                                        >
-                                            {{ t("record.manualInput") }}
-                                        </p>
-                                        <p
-                                            class="text-xs text-muted-foreground"
-                                        >
-                                            {{ t("record.manualHint") }}
-                                        </p>
-                                    </div>
-                                    <Button
-                                        variant="outline"
-                                        class="h-11 shrink-0"
-                                        :disabled="
-                                            !manualText.trim() || isLoading
+                                <TabsContent value="image" class="space-y-4">
+                                    <div
+                                        class="group relative flex h-64 w-full cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-muted-foreground/25 bg-muted/10 transition-all hover:border-brand/50 hover:bg-brand/5"
+                                        :class="
+                                            isDragOver
+                                                ? 'border-brand bg-brand/10 ring-4 ring-brand/10'
+                                                : ''
                                         "
-                                        @click="analyzeText"
+                                        @dragover.prevent="onDragOver"
+                                        @dragleave.prevent="onDragLeave"
+                                        @drop.prevent="onDrop"
+                                        @click="!previewUrl && pickFile()"
                                     >
-                                        <span
-                                            v-if="isLoading"
-                                            class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                                        <img
+                                            v-if="previewUrl"
+                                            :src="previewUrl"
+                                            alt="Preview"
+                                            class="h-full w-full rounded-[20px] object-cover shadow-sm transition-transform group-hover:scale-[1.02]"
                                         />
-                                        {{ t("record.manualAnalyze") }}
-                                    </Button>
-                                </div>
+                                        <div
+                                            v-else
+                                            class="flex flex-col items-center gap-4 text-muted-foreground transition-colors group-hover:text-brand"
+                                        >
+                                            <div
+                                                class="rounded-full bg-background p-4 shadow-sm ring-1 ring-border"
+                                            >
+                                                <UploadCloud class="size-8" />
+                                            </div>
+                                            <div
+                                                class="flex flex-col items-center gap-1 text-center"
+                                            >
+                                                <p
+                                                    class="text-sm font-semibold"
+                                                >
+                                                    {{ t("record.upload") }}
+                                                </p>
+                                                <p
+                                                    class="text-xs text-muted-foreground/70"
+                                                >
+                                                    Drag & drop or click to
+                                                    upload
+                                                </p>
+                                            </div>
+                                        </div>
 
-                                <textarea
-                                    v-model="manualText"
-                                    rows="3"
-                                    class="mt-3 w-full resize-none rounded-2xl border border-input bg-background/60 px-3 py-2 text-sm text-foreground shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-                                    :placeholder="t('record.manualPlaceholder')"
-                                />
-                            </div>
+                                        <button
+                                            v-if="previewUrl"
+                                            @click.stop="clearPreviewUrl"
+                                            class="absolute top-2 right-2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70 backdrop-blur-sm"
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <path d="M18 6 6 18" />
+                                                <path d="m6 6 12 12" />
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    <input
+                                        ref="fileInput"
+                                        type="file"
+                                        accept="image/*"
+                                        class="hidden"
+                                        @change="onFileChange"
+                                    />
+                                    <input
+                                        ref="cameraInput"
+                                        type="file"
+                                        accept="image/*"
+                                        capture="environment"
+                                        class="hidden"
+                                        @change="onCameraChange"
+                                    />
+
+                                    <div
+                                        class="flex flex-col gap-3 sm:flex-row sm:items-center"
+                                    >
+                                        <div
+                                            class="grid w-full grid-cols-2 gap-3"
+                                        >
+                                            <Button
+                                                variant="outline"
+                                                class="h-11"
+                                                @click="pickFile"
+                                            >
+                                                <UploadCloud
+                                                    class="mr-2 h-4 w-4"
+                                                />
+                                                {{ t("record.upload") }}
+                                            </Button>
+                                            <Button
+                                                variant="outline"
+                                                class="h-11"
+                                                @click="pickCamera"
+                                            >
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="16"
+                                                    height="16"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    class="mr-2"
+                                                >
+                                                    <path
+                                                        d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"
+                                                    />
+                                                    <circle
+                                                        cx="12"
+                                                        cy="13"
+                                                        r="3"
+                                                    />
+                                                </svg>
+                                                {{ t("record.takePhoto") }}
+                                            </Button>
+                                        </div>
+                                        <Button
+                                            class="h-11 w-full px-8 font-semibold shadow-lg shadow-brand/20 transition-all hover:scale-105 active:scale-95 disabled:hover:scale-100 sm:w-auto"
+                                            :disabled="!previewUrl || isLoading"
+                                            @click="analyze"
+                                        >
+                                            <span
+                                                v-if="isLoading"
+                                                class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                                            />
+                                            <svg
+                                                v-else
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="mr-2"
+                                            >
+                                                <path
+                                                    d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"
+                                                />
+                                            </svg>
+                                            {{ t("record.analyze") }}
+                                        </Button>
+                                    </div>
+                                </TabsContent>
+
+                                <TabsContent value="manual">
+                                    <div
+                                        class="rounded-3xl border border-border bg-muted/20 p-4"
+                                    >
+                                        <div
+                                            class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+                                        >
+                                            <div class="space-y-1">
+                                                <p
+                                                    class="text-sm font-semibold text-foreground"
+                                                >
+                                                    {{
+                                                        t("record.manualInput")
+                                                    }}
+                                                </p>
+                                                <p
+                                                    class="text-xs text-muted-foreground"
+                                                >
+                                                    {{ t("record.manualHint") }}
+                                                </p>
+                                            </div>
+                                            <Button
+                                                variant="outline"
+                                                class="h-11 shrink-0"
+                                                :disabled="
+                                                    !manualText.trim() ||
+                                                    isLoading
+                                                "
+                                                @click="analyzeText"
+                                            >
+                                                <span
+                                                    v-if="isLoading"
+                                                    class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                                                />
+                                                {{ t("record.manualAnalyze") }}
+                                            </Button>
+                                        </div>
+
+                                        <textarea
+                                            v-model="manualText"
+                                            rows="3"
+                                            class="mt-3 w-full resize-none rounded-2xl border border-input bg-background/60 px-3 py-2 text-sm text-foreground shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+                                            :placeholder="
+                                                t('record.manualPlaceholder')
+                                            "
+                                        />
+                                    </div>
+                                </TabsContent>
+                            </Tabs>
 
                             <div class="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
                                 <Card class="rounded-3xl bg-card/80 shadow-sm">
@@ -1058,64 +1099,103 @@ onBeforeUnmount(() => {
                                         </CardTitle>
                                     </CardHeader>
                                     <CardContent>
-                                        <div v-if="isLoading" class="space-y-3">
-                                            <Skeleton class="h-6 w-2/3" />
-                                            <Skeleton class="h-16 w-full" />
-                                            <Skeleton class="h-16 w-full" />
-                                        </div>
-                                        <div
-                                            v-else-if="analysis"
-                                            class="space-y-3"
-                                        >
+                                        <Transition name="fade" mode="out-in">
                                             <div
-                                                v-for="item in analysis.items"
-                                                :key="item.name"
-                                                class="flex items-center justify-between rounded-2xl border border-border bg-muted/40 px-4 py-3"
+                                                v-if="isLoading"
+                                                class="space-y-3"
                                             >
-                                                <div>
-                                                    <p
-                                                        class="text-sm font-semibold text-foreground"
+                                                <div
+                                                    class="rounded-2xl border border-brand/20 bg-brand/5 p-4"
+                                                >
+                                                    <div
+                                                        class="flex items-center gap-2 text-sm font-medium text-brand"
                                                     >
-                                                        {{ item.name }}
-                                                    </p>
-                                                    <p
-                                                        class="text-xs text-muted-foreground"
-                                                    >
-                                                        {{ item.calories }} kcal
-                                                        · P {{ item.protein }}g
-                                                        · C {{ item.carbs }}g ·
-                                                        F {{ item.fat }}g ·
-                                                        份量：{{
-                                                            typeof item.weight ===
-                                                                "number" &&
-                                                            Number.isFinite(
-                                                                item.weight,
+                                                        <span
+                                                            class="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                                                        />
+                                                        {{
+                                                            t(
+                                                                "record.recognizing",
                                                             )
-                                                                ? `${item.weight}g`
-                                                                : "-"
+                                                        }}
+                                                    </div>
+                                                    <div
+                                                        class="mt-3 h-2 overflow-hidden rounded-full bg-brand/15"
+                                                    >
+                                                        <div
+                                                            class="recognizing-progress h-full w-1/3 rounded-full bg-brand"
+                                                        />
+                                                    </div>
+                                                    <p
+                                                        class="mt-2 text-xs text-muted-foreground"
+                                                    >
+                                                        {{
+                                                            t(
+                                                                "record.recognizingHint",
+                                                            )
                                                         }}
                                                     </p>
                                                 </div>
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    >{{
-                                                        t("common.edit")
-                                                    }}</Button
-                                                >
+                                                <Skeleton class="h-6 w-2/3" />
+                                                <Skeleton class="h-16 w-full" />
+                                                <Skeleton class="h-16 w-full" />
                                             </div>
                                             <div
-                                                class="rounded-2xl border border-emerald-200/70 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-100"
+                                                v-else-if="analysis"
+                                                class="space-y-3"
                                             >
-                                                {{ analysis.suggestion }}
+                                                <div
+                                                    v-for="item in analysis.items"
+                                                    :key="item.name"
+                                                    class="flex items-center justify-between rounded-2xl border border-border bg-muted/40 px-4 py-3"
+                                                >
+                                                    <div>
+                                                        <p
+                                                            class="text-sm font-semibold text-foreground"
+                                                        >
+                                                            {{ item.name }}
+                                                        </p>
+                                                        <p
+                                                            class="text-xs text-muted-foreground"
+                                                        >
+                                                            {{ item.calories }}
+                                                            kcal · P
+                                                            {{ item.protein }}g
+                                                            · C
+                                                            {{ item.carbs }}g ·
+                                                            F {{ item.fat }}g ·
+                                                            份量：{{
+                                                                typeof item.weight ===
+                                                                    "number" &&
+                                                                Number.isFinite(
+                                                                    item.weight,
+                                                                )
+                                                                    ? `${item.weight}g`
+                                                                    : "-"
+                                                            }}
+                                                        </p>
+                                                    </div>
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        >{{
+                                                            t("common.edit")
+                                                        }}</Button
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="rounded-2xl border border-emerald-200/70 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-100"
+                                                >
+                                                    {{ analysis.suggestion }}
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div
-                                            v-else
-                                            class="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground"
-                                        >
-                                            {{ t("record.analyzing") }}
-                                        </div>
+                                            <div
+                                                v-else
+                                                class="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground"
+                                            >
+                                                {{ t("record.analyzing") }}
+                                            </div>
+                                        </Transition>
                                     </CardContent>
                                 </Card>
 
@@ -1834,3 +1914,28 @@ onBeforeUnmount(() => {
         </Dialog>
     </section>
 </template>
+
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+
+.recognizing-progress {
+    animation: recognizing-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes recognizing-slide {
+    0% {
+        transform: translateX(-130%);
+    }
+    100% {
+        transform: translateX(330%);
+    }
+}
+</style>

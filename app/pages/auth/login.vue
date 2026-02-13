@@ -35,7 +35,7 @@ const submit = async () => {
     loginError.value = "";
     try {
         await session.login({ ...form });
-        await router.push("/profile");
+        await router.push("/pay");
     } catch (err: any) {
         loginError.value = getLoginErrorMessage(err);
     } finally {

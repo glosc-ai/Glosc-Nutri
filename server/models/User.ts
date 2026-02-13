@@ -25,6 +25,7 @@ const UserSchema = new Schema(
             nickname: String,
             avatar: String,
             gender: { type: String, enum: ["male", "female", "other"] },
+            birthday: String,
             age: Number,
             height: Number,
             weight: Number,

@@ -5,7 +5,6 @@ import { requireUser } from "~~/server/utils/auth";
 import AiSummary from "~~/server/models/AiSummary";
 import {
     computeStatsSummary,
-    formatBalanceMessage,
     getLocaleFromEvent,
     getPeriodFromEvent,
     localeToLanguageName,
@@ -16,6 +15,39 @@ export default defineEventHandler(async (event) => {
     const user = await requireUser(event);
     const period = getPeriodFromEvent(event);
     const locale = getLocaleFromEvent(event);
+
+    const gender = String(user?.profile?.gender || "unknown");
+    const age = Number(user?.profile?.age || 0);
+    const heightCm = Number(user?.profile?.height || 0);
+    const weightKg = Number(user?.profile?.weight || 0);
+
+    const canComputeBmi =
+        Number.isFinite(age) &&
+        Number.isFinite(heightCm) &&
+        Number.isFinite(weightKg) &&
+        age > 0 &&
+        heightCm > 0 &&
+        weightKg > 0;
+
+    const bmi = canComputeBmi
+        ? weightKg / Math.pow(heightCm / 100, 2)
+        : null;
+
+    const canComputeBodyFat =
+        bmi !== null && (gender === "male" || gender === "female");
+
+    const bodyFatPercent = canComputeBodyFat
+        ? 1.2 * bmi + 0.23 * age - 10.8 * (gender === "male" ? 1 : 0) - 5.4
+        : null;
+
+    const bmiForAi =
+        bmi !== null && Number.isFinite(bmi)
+            ? (Math.round(bmi * 10) / 10).toString()
+            : "unknown";
+    const bodyFatForAi =
+        bodyFatPercent !== null && Number.isFinite(bodyFatPercent)
+            ? `${Math.round(Math.max(0, bodyFatPercent) * 10) / 10}%`
+            : "unknown";
 
     const computed = await computeStatsSummary({ user, period, locale });
     if (!computed.foodLines.length) {
@@ -34,34 +66,6 @@ export default defineEventHandler(async (event) => {
     );
     const availableDays = Math.max(1, daysWithLogs.size);
 
-    const estimatedDailyBurn = computed.weeklyBurnCalories
-        ? Math.round(computed.weeklyBurnCalories / computed.windowDays)
-        : null;
-    const burnCaloriesForAi = estimatedDailyBurn
-        ? estimatedDailyBurn * availableDays
-        : null;
-    const netCaloriesForAi = burnCaloriesForAi
-        ? computed.totalCalories - burnCaloriesForAi
-        : null;
-    const statusForAi = (() => {
-        if (!burnCaloriesForAi || netCaloriesForAi === null)
-            return "unknown" as const;
-        const ratio =
-            Math.abs(netCaloriesForAi) / Math.max(burnCaloriesForAi, 1);
-        if (ratio <= 0.1) return "balanced" as const;
-        return netCaloriesForAi > 0
-            ? ("surplus" as const)
-            : ("deficit" as const);
-    })();
-
-    const balanceMessageForAi = formatBalanceMessage({
-        locale,
-        weeklyIntakeCalories: computed.totalCalories,
-        weeklyBurnCalories: burnCaloriesForAi,
-        netCalories: netCaloriesForAi,
-        status: statusForAi,
-    });
-
     const foodPreferences = Array.isArray(user?.profile?.foodPreferences)
         ? user.profile.foodPreferences
               .map((item: unknown) => String(item || "").trim())
@@ -75,7 +79,12 @@ export default defineEventHandler(async (event) => {
 
     const { output } = await generateText({
         model: "google/gemini-3-flash",
-        system: `You are a registered dietitian. Always respond in ${languageName}.`,
+        system: `You are a licensed clinical dietitian and nutrition coach.
+Your tone is professional, warm, encouraging, and practical.
+Give evidence-informed guidance, avoid judgment, and respect cultural food habits.
+Always prioritize safety and user constraints (dislikes, exclusions, allergies).
+Focus on actionable next-step advice the user can follow immediately.
+Always respond in ${languageName}.`,
         tools: {
             webSearch: webSearch(),
         },
@@ -85,7 +94,34 @@ export default defineEventHandler(async (event) => {
                 content: [
                     {
                         type: "text",
-                        text: `Analyze the user's food logs for the last ${availableDays} day(s) of available records (within the last ${computed.windowDays} days).\n\nUser profile (may be incomplete):\n- gender: ${user?.profile?.gender || "unknown"}\n- age: ${user?.profile?.age || "unknown"}\n- height_cm: ${user?.profile?.height || "unknown"}\n- weight_kg: ${user?.profile?.weight || "unknown"}\n- activityLevel: ${user?.profile?.activityLevel || "unknown"}\n- foodPreferences: ${foodPreferencesForAi}\n\nEnergy balance summary (based on available log days):\n- intakeCalories: ${computed.totalCalories}\n- burnCalories: ${burnCaloriesForAi ?? "unknown"}\n- netCalories: ${netCaloriesForAi ?? "unknown"}\n\nFood diary:\n${computed.foodDiary}\n\nRules for recommendation:\n1) If foodPreferences is not \"none\", treat it as strict user preference constraints (including dislikes, exclusions, and allergies).\n2) Do not recommend foods that conflict with those constraints.\n3) Prioritize foods and cooking styles that align with those constraints while still addressing nutrition gaps.\n4) Keep servings practical and easy to execute in one next meal.\n\nReturn: a short nutrition balance assessment, and a concrete next meal recommendation (title + 3-6 items with servings), and 3-6 short suggestions lines for the UI.`,
+                        text: `You are reviewing the user's recent diet records. Please provide a professional yet friendly nutrition consultation for the last ${availableDays} day(s) of available records (within the last ${computed.windowDays} days).
+User profile (may be incomplete):
+- gender: ${gender}
+- age: ${user?.profile?.age || "unknown"}
+- height_cm: ${user?.profile?.height || "unknown"}
+- weight_kg: ${user?.profile?.weight || "unknown"}
+- bmi: ${bmiForAi}
+- estimatedBodyFatPercent: ${bodyFatForAi}
+- activityLevel: ${user?.profile?.activityLevel || "unknown"}
+- foodPreferences: ${foodPreferencesForAi}
+
+Energy balance summary (based on available log days):
+- intakeCalories: ${computed.totalCalories}
+
+Food diary:
+${computed.foodDiary}
+
+Consultation requirements:
+1) If foodPreferences is not "none", treat it as strict constraints (including dislikes, exclusions, and allergies).
+2) Never recommend foods that violate those constraints.
+3) Explain nutrition balance clearly in plain language, with an empathetic and supportive tone.
+4) Prioritize practical, realistic food choices and portion sizes for one immediate next meal.
+5) Recommendations should be specific, easy to execute, and suitable for daily life.
+
+Output requirements:
+- nutritionBalance: a concise assessment of current dietary balance and main gaps/excesses.
+- nextMeal: one concrete meal plan (title + 3-6 items with servings) plus a brief reason.
+- suggestions: 3-6 short, actionable, encouraging UI-friendly suggestion lines.`,
                     },
                 ],
             },
@@ -108,10 +144,7 @@ export default defineEventHandler(async (event) => {
         }),
     });
 
-    const suggestions = [balanceMessageForAi, ...output.suggestions].slice(
-        0,
-        6,
-    );
+    const suggestions = output.suggestions.slice(0, 6);
 
     const existing = await (AiSummary as any)
         .findOne({ userId: user._id, period })

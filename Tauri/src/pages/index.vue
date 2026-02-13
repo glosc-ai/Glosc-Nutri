@@ -82,7 +82,7 @@ const recentLogs = computed(() => {
     if (!historyLogs.value) {
         return [] as FoodLog[];
     }
-    return historyLogs.value.slice(0, 4);
+    return historyLogs.value.slice(0, 6);
 });
 
 const totals = computed(() => {

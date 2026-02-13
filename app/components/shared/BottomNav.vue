@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Camera, Home, Sparkles, User, CreditCard } from "lucide-vue-next";
+import { CreditCard, Download, LogIn, UserPlus } from "lucide-vue-next";
 
 const props = defineProps<{ class?: string }>();
 
@@ -7,17 +7,15 @@ const { t } = useI18n();
 const route = useRoute();
 
 const navItems = computed(() => [
-    { label: t("nav.dashboard"), to: "/dashboard", icon: Home },
-    { label: t("nav.record"), to: "/record", icon: Camera },
-    { label: t("nav.recommend"), to: "/recommend", icon: Sparkles },
-    { label: t("nav.profile"), to: "/profile", icon: User },
+    { label: t("nav.login"), to: "/auth/login", icon: LogIn },
+    { label: t("nav.register"), to: "/auth/register", icon: UserPlus },
     { label: t("nav.pay"), to: "/pay", icon: CreditCard, emphasis: true },
+    { label: t("nav.download"), to: "/download", icon: Download },
 ]);
 
-// Include parent path matching for sub-pages if necessary
 const isActive = (path: string) => {
-    if (path === "/dashboard") {
-        return route.path.startsWith("/dashboard");
+    if (path === "/auth/login" || path === "/auth/register") {
+        return route.path === path;
     }
     return route.path.startsWith(path);
 };
@@ -28,7 +26,7 @@ const isActive = (path: string) => {
         class="mx-auto w-full max-w-sm rounded-4xl border border-border/40 bg-background/70 p-1.5 shadow-sm backdrop-blur-md ring-1 ring-white/10 dark:ring-black/10 dark:bg-card/60"
         :class="props.class"
     >
-        <ul class="grid grid-cols-5 items-center relative">
+        <ul class="grid grid-cols-4 items-center relative">
             <li v-for="item in navItems" :key="item.to" class="relative z-10">
                 <NuxtLink
                     :to="item.to"

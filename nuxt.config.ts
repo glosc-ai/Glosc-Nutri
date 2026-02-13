@@ -8,7 +8,7 @@ export default defineNuxtConfig({
     vite: {
         plugins: [tailwindcss()],
     },
-    ssr: false,
+    ssr: true,
     components: [{ path: "~/components/ui", pathPrefix: false }],
     modules: ["shadcn-nuxt", "@pinia/nuxt", "@nuxtjs/i18n", "@nuxtjs/seo"],
     shadcn: {
@@ -65,6 +65,13 @@ export default defineNuxtConfig({
         externals: {
             inline: ["unhead"],
         },
+    },
+    routeRules: {
+        "/dashboard": { redirect: "/pay" },
+        "/record": { redirect: "/pay" },
+        "/recommend": { redirect: "/pay" },
+        "/history": { redirect: "/pay" },
+        "/profile": { redirect: "/pay" },
     },
     site: {
         url: "https://nutri.gloscai.com",

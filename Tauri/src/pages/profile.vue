@@ -1,13 +1,14 @@
 <script setup lang="ts">
+import type { DateValue } from "@internationalized/date";
+import { getLocalTimeZone, parseDate, today } from "@internationalized/date";
 import {
     Activity,
-    Calendar,
+    Calendar as CalendarIcon,
     CreditCard,
     Info,
     LogIn,
     LogOut,
     Ruler,
-    Save,
     User,
     UserPlus,
     Weight,
@@ -18,12 +19,13 @@ import {
     Tags,
     X,
 } from "lucide-vue-next";
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const session = useSessionStore();
 
 const form = reactive<{
     nickname?: string;
     gender?: "male" | "female" | "other";
+    birthday?: string;
     age?: number;
     height?: number;
     weight?: number;
@@ -32,6 +34,7 @@ const form = reactive<{
 }>({
     nickname: "",
     gender: "other",
+    birthday: "",
     age: 0,
     height: 0,
     weight: 0,
@@ -40,7 +43,146 @@ const form = reactive<{
 });
 
 const isSaving = ref(false);
+const autoSaveState = ref<"idle" | "saving" | "saved" | "error">("idle");
 const foodPreferenceInput = ref("");
+const autoSaveTimer = ref<ReturnType<typeof setTimeout> | null>(null);
+
+const parseBirthday = (value?: string) => {
+    const v = String(value || "").trim();
+    if (!v) return null;
+    const [y, m, d] = v.split("-").map((n) => Number(n));
+    if (!y || !m || !d) return null;
+    const date = new Date(y, m - 1, d);
+    if (Number.isNaN(date.getTime())) return null;
+    if (
+        date.getFullYear() !== y ||
+        date.getMonth() !== m - 1 ||
+        date.getDate() !== d
+    ) {
+        return null;
+    }
+    return date;
+};
+
+const calculateAgeFromBirthday = (value?: string) => {
+    const birthday = parseBirthday(value);
+    if (!birthday) return null;
+    const now = new Date();
+    let age = now.getFullYear() - birthday.getFullYear();
+    const notHadBirthdayYet =
+        now.getMonth() < birthday.getMonth() ||
+        (now.getMonth() === birthday.getMonth() &&
+            now.getDate() < birthday.getDate());
+    if (notHadBirthdayYet) age -= 1;
+    if (age < 0 || age > 120) return null;
+    return age;
+};
+
+const westernZodiacFromBirthday = (value?: string) => {
+    const birthday = parseBirthday(value);
+    if (!birthday) return "";
+    const month = birthday.getMonth() + 1;
+    const day = birthday.getDate();
+    const isZh = locale.value.startsWith("zh");
+
+    if ((month === 3 && day >= 21) || (month === 4 && day <= 19))
+        return isZh ? "白羊座" : "Aries";
+    if ((month === 4 && day >= 20) || (month === 5 && day <= 20))
+        return isZh ? "金牛座" : "Taurus";
+    if ((month === 5 && day >= 21) || (month === 6 && day <= 21))
+        return isZh ? "双子座" : "Gemini";
+    if ((month === 6 && day >= 22) || (month === 7 && day <= 22))
+        return isZh ? "巨蟹座" : "Cancer";
+    if ((month === 7 && day >= 23) || (month === 8 && day <= 22))
+        return isZh ? "狮子座" : "Leo";
+    if ((month === 8 && day >= 23) || (month === 9 && day <= 22))
+        return isZh ? "处女座" : "Virgo";
+    if ((month === 9 && day >= 23) || (month === 10 && day <= 23))
+        return isZh ? "天秤座" : "Libra";
+    if ((month === 10 && day >= 24) || (month === 11 && day <= 22))
+        return isZh ? "天蝎座" : "Scorpio";
+    if ((month === 11 && day >= 23) || (month === 12 && day <= 21))
+        return isZh ? "射手座" : "Sagittarius";
+    if ((month === 12 && day >= 22) || (month === 1 && day <= 19))
+        return isZh ? "摩羯座" : "Capricorn";
+    if ((month === 1 && day >= 20) || (month === 2 && day <= 18))
+        return isZh ? "水瓶座" : "Aquarius";
+    return isZh ? "双鱼座" : "Pisces";
+};
+
+const chineseZodiacFromBirthday = (value?: string) => {
+    const birthday = parseBirthday(value);
+    if (!birthday) return "";
+    const isZh = locale.value.startsWith("zh");
+    const animalsZh = [
+        "鼠",
+        "牛",
+        "虎",
+        "兔",
+        "龙",
+        "蛇",
+        "马",
+        "羊",
+        "猴",
+        "鸡",
+        "狗",
+        "猪",
+    ];
+    const animalsEn = [
+        "Rat",
+        "Ox",
+        "Tiger",
+        "Rabbit",
+        "Dragon",
+        "Snake",
+        "Horse",
+        "Goat",
+        "Monkey",
+        "Rooster",
+        "Dog",
+        "Pig",
+    ];
+    const year = birthday.getFullYear();
+    const index = (((year - 4) % 12) + 12) % 12;
+    return isZh ? animalsZh[index] : animalsEn[index];
+};
+
+const defaultBirthdayPlaceholder = today(getLocalTimeZone());
+
+const birthdayDateValue = computed<DateValue | undefined>({
+    get() {
+        const value = (form.birthday || "").trim();
+        return value ? parseDate(value) : undefined;
+    },
+    set(v) {
+        form.birthday = v ? v.toString() : "";
+    },
+});
+
+const ageFromBirthday = computed(() => calculateAgeFromBirthday(form.birthday));
+const starSign = computed(() => westernZodiacFromBirthday(form.birthday));
+const chineseZodiac = computed(() => chineseZodiacFromBirthday(form.birthday));
+
+watch(
+    ageFromBirthday,
+    (age) => {
+        form.age = age ?? 0;
+    },
+    { immediate: true },
+);
+
+const buildProfilePayload = () => ({
+    nickname: form.nickname,
+    gender: form.gender,
+    birthday: form.birthday,
+    age: form.age,
+    height: form.height,
+    weight: form.weight,
+    activityLevel: form.activityLevel,
+    foodPreferences: form.foodPreferences.filter((item) => item.trim()),
+});
+
+const hydratedPayloadSignature = ref("");
 
 watch(
     () => session.user,
@@ -48,7 +190,10 @@ watch(
         if (!value) return;
         form.nickname = value.profile?.nickname || "";
         form.gender = value.profile?.gender || "other";
-        form.age = value.profile?.age || 0;
+        form.birthday = value.profile?.birthday || "";
+        form.age =
+            calculateAgeFromBirthday(form.birthday) ??
+            (value.profile?.age || 0);
         form.height = value.profile?.height || 0;
         form.weight = value.profile?.weight || 0;
         form.activityLevel = value.profile?.activityLevel || "moderate";
@@ -56,6 +201,8 @@ watch(
             (item): item is string =>
                 typeof item === "string" && Boolean(item.trim()),
         );
+        hydratedPayloadSignature.value = JSON.stringify(buildProfilePayload());
+        autoSaveState.value = "idle";
     },
     { immediate: true },
 );
@@ -85,22 +232,49 @@ const editFoodPreference = (item: string) => {
     });
 };
 
-const saveProfile = async () => {
-    isSaving.value = true;
-    try {
-        await session.updateProfile({
-            ...form,
-            foodPreferences: form.foodPreferences.filter((item) => item.trim()),
-        });
-    } finally {
-        setTimeout(() => {
-            isSaving.value = false;
-        }, 500);
-    }
-};
+watch(
+    () => JSON.stringify(buildProfilePayload()),
+    (signature) => {
+        if (!session.isAuthenticated) return;
+        if (!hydratedPayloadSignature.value) return;
+        if (signature === hydratedPayloadSignature.value) return;
+
+        autoSaveState.value = "saving";
+
+        if (autoSaveTimer.value) {
+            clearTimeout(autoSaveTimer.value);
+        }
+
+        autoSaveTimer.value = setTimeout(async () => {
+            isSaving.value = true;
+            try {
+                await session.updateProfile(buildProfilePayload());
+                hydratedPayloadSignature.value = JSON.stringify(
+                    buildProfilePayload(),
+                );
+                autoSaveState.value = "saved";
+                setTimeout(() => {
+                    if (autoSaveState.value === "saved") {
+                        autoSaveState.value = "idle";
+                    }
+                }, 1200);
+            } catch {
+                autoSaveState.value = "error";
+            } finally {
+                isSaving.value = false;
+            }
+        }, 700);
+    },
+);
 
 onMounted(() => {
     session.loadProfile();
+});
+
+onBeforeUnmount(() => {
+    if (autoSaveTimer.value) {
+        clearTimeout(autoSaveTimer.value);
+    }
 });
 
 const userInitials = computed(() => {
@@ -121,6 +295,96 @@ const activityOptions = [
     { value: "active", label: "profile.activityLevels.active" },
     { value: "extreme", label: "profile.activityLevels.extreme" },
 ] as const;
+
+const profileMetrics = computed(() => {
+    const age = Number(form.age || 0);
+    const heightCm = Number(form.height || 0);
+    const weightKg = Number(form.weight || 0);
+
+    if (
+        !Number.isFinite(age) ||
+        !Number.isFinite(heightCm) ||
+        !Number.isFinite(weightKg) ||
+        age <= 0 ||
+        heightCm <= 0 ||
+        weightKg <= 0
+    ) {
+        return {
+            bmi: null as number | null,
+            bodyFatPercent: null as number | null,
+        };
+    }
+
+    const heightM = heightCm / 100;
+    const bmi = weightKg / (heightM * heightM);
+
+    if (!Number.isFinite(bmi)) {
+        return {
+            bmi: null as number | null,
+            bodyFatPercent: null as number | null,
+        };
+    }
+
+    if (form.gender !== "male" && form.gender !== "female") {
+        return {
+            bmi: Math.round(bmi * 10) / 10,
+            bodyFatPercent: null as number | null,
+        };
+    }
+
+    const sex = form.gender === "male" ? 1 : 0;
+    const bodyFat = 1.2 * bmi + 0.23 * age - 10.8 * sex - 5.4;
+
+    return {
+        bmi: Math.round(bmi * 10) / 10,
+        bodyFatPercent: Number.isFinite(bodyFat)
+            ? Math.round(Math.max(0, bodyFat) * 10) / 10
+            : null,
+    };
+});
+
+const bmiStatus = computed(() => {
+    const bmi = profileMetrics.value.bmi;
+    if (bmi == null) return null;
+
+    if (bmi < 16) {
+        return {
+            label: "过瘦",
+            className:
+                "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300",
+        };
+    }
+
+    if (bmi < 18.5) {
+        return {
+            label: "偏瘦",
+            className:
+                "border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300",
+        };
+    }
+
+    if (bmi < 24) {
+        return {
+            label: "正常",
+            className:
+                "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
+        };
+    }
+
+    if (bmi < 28) {
+        return {
+            label: "偏胖",
+            className:
+                "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300",
+        };
+    }
+
+    return {
+        label: "过胖",
+        className:
+            "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300",
+    };
+});
 </script>
 
 <template>
@@ -253,12 +517,12 @@ const activityOptions = [
                     <CardContent class="grid gap-8">
                         <!-- Identity Inputs -->
                         <div class="grid gap-6 md:grid-cols-2">
-                            <div class="space-y-3">
-                                <Label
+                            <Field>
+                                <FieldLabel
                                     class="text-sm font-medium text-foreground/80"
                                 >
                                     {{ t("auth.nickname") }}
-                                </Label>
+                                </FieldLabel>
                                 <Input
                                     v-model="form.nickname"
                                     class="h-11 bg-muted/30 focus:bg-background transition-colors"
@@ -266,93 +530,103 @@ const activityOptions = [
                                         t('profile.nicknamePlaceholder')
                                     "
                                 />
-                            </div>
-                            <div class="space-y-3">
-                                <Label
+                            </Field>
+                            <Field>
+                                <FieldLabel
                                     class="text-sm font-medium text-foreground/80"
                                 >
                                     {{ t("auth.email") }}
-                                </Label>
+                                </FieldLabel>
                                 <Input
                                     :model-value="session.user?.email"
                                     readonly
                                     disabled
                                     class="h-11 bg-muted/50 text-muted-foreground cursor-not-allowed"
                                 />
-                            </div>
+                            </Field>
                         </div>
 
                         <Separator class="bg-border/60" />
 
                         <!-- Gender Selector -->
-                        <div class="space-y-3">
-                            <Label
+                        <Field>
+                            <FieldLabel
                                 class="text-sm font-medium text-foreground/80"
                             >
                                 {{ t("profile.gender") }}
-                            </Label>
-                            <div class="grid grid-cols-3 gap-4">
-                                <div
+                            </FieldLabel>
+                            <NativeSelect
+                                v-model="form.gender"
+                                class="h-11 w-full bg-muted/30"
+                            >
+                                <NativeSelectOption
                                     v-for="option in genderOptions"
                                     :key="option.value"
-                                    class="relative flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 px-4 py-4 transition-all hover:bg-muted/50"
-                                    :class="
-                                        form.gender === option.value
-                                            ? 'border-primary bg-primary/5'
-                                            : 'border-transparent bg-muted/30'
-                                    "
-                                    @click="form.gender = option.value"
+                                    :value="option.value"
                                 >
-                                    <div
-                                        class="flex size-10 items-center justify-center rounded-full transition-colors"
-                                        :class="
-                                            form.gender === option.value
-                                                ? 'bg-primary text-primary-foreground'
-                                                : 'bg-background text-muted-foreground'
-                                        "
-                                    >
-                                        <component
-                                            :is="option.icon"
-                                            class="size-5"
-                                        />
-                                    </div>
-                                    <span
-                                        class="text-sm font-semibold"
-                                        :class="
-                                            form.gender === option.value
-                                                ? 'text-primary'
-                                                : 'text-muted-foreground'
-                                        "
-                                    >
-                                        {{ t(option.label) }}
-                                    </span>
-
-                                    <div
-                                        v-if="form.gender === option.value"
-                                        class="absolute right-2 top-2 rounded-full bg-primary p-0.5 text-primary-foreground"
-                                    >
-                                        <Check class="size-3" />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                                    {{ t(option.label) }}
+                                </NativeSelectOption>
+                            </NativeSelect>
+                        </Field>
 
                         <!-- Metrics Grid -->
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-                            <div class="space-y-3">
-                                <Label
+                            <Field>
+                                <FieldLabel
                                     class="flex items-center gap-2 text-sm font-medium text-foreground/80"
                                 >
-                                    <Calendar
+                                    <CalendarIcon
+                                        class="size-4 text-muted-foreground"
+                                    />
+                                    {{ t("profile.birthday") }}
+                                </FieldLabel>
+                                <Popover v-slot="{ close }">
+                                    <PopoverTrigger as-child>
+                                        <Button
+                                            variant="outline"
+                                            class="h-11 w-full justify-start bg-muted/30 text-left font-normal"
+                                        >
+                                            <CalendarIcon
+                                                class="mr-2 h-4 w-4"
+                                            />
+                                            {{
+                                                form.birthday ||
+                                                t("profile.birthdayPlaceholder")
+                                            }}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent
+                                        class="w-auto p-0"
+                                        align="start"
+                                    >
+                                        <Calendar
+                                            v-model="birthdayDateValue"
+                                            :default-placeholder="
+                                                defaultBirthdayPlaceholder
+                                            "
+                                            layout="month-and-year"
+                                            initial-focus
+                                            @update:model-value="close"
+                                        />
+                                    </PopoverContent>
+                                </Popover>
+                            </Field>
+                            <Field>
+                                <FieldLabel
+                                    class="flex items-center gap-2 text-sm font-medium text-foreground/80"
+                                >
+                                    <CalendarIcon
                                         class="size-4 text-muted-foreground"
                                     />
                                     {{ t("profile.age") }}
-                                </Label>
+                                </FieldLabel>
                                 <div class="relative">
                                     <Input
-                                        v-model.number="form.age"
+                                        :model-value="form.age || ''"
                                         type="number"
-                                        class="h-11 bg-muted/30 pl-3 pr-10 text-lg tabular-nums focus:bg-background transition-colors"
+                                        readonly
+                                        disabled
+                                        class="h-11 cursor-not-allowed bg-muted/50 pl-3 pr-10 text-lg tabular-nums text-muted-foreground"
                                     />
                                     <span
                                         class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium"
@@ -360,16 +634,16 @@ const activityOptions = [
                                         {{ t("profile.ageUnit") }}
                                     </span>
                                 </div>
-                            </div>
-                            <div class="space-y-3">
-                                <Label
+                            </Field>
+                            <Field>
+                                <FieldLabel
                                     class="flex items-center gap-2 text-sm font-medium text-foreground/80"
                                 >
                                     <Ruler
                                         class="size-4 text-muted-foreground"
                                     />
                                     {{ t("profile.height") }}
-                                </Label>
+                                </FieldLabel>
                                 <div class="relative">
                                     <Input
                                         v-model.number="form.height"
@@ -382,16 +656,16 @@ const activityOptions = [
                                         {{ t("profile.heightUnit") }}
                                     </span>
                                 </div>
-                            </div>
-                            <div class="space-y-3">
-                                <Label
+                            </Field>
+                            <Field>
+                                <FieldLabel
                                     class="flex items-center gap-2 text-sm font-medium text-foreground/80"
                                 >
                                     <Weight
                                         class="size-4 text-muted-foreground"
                                     />
                                     {{ t("profile.weight") }}
-                                </Label>
+                                </FieldLabel>
                                 <div class="relative">
                                     <Input
                                         v-model.number="form.weight"
@@ -404,6 +678,61 @@ const activityOptions = [
                                         {{ t("profile.weightUnit") }}
                                     </span>
                                 </div>
+                            </Field>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                            <div
+                                class="rounded-xl border border-border bg-muted/30 px-4 py-3"
+                            >
+                                <p class="text-xs text-muted-foreground">BMI</p>
+                                <div class="mt-1 flex items-center gap-2">
+                                    <p
+                                        class="text-xl font-semibold text-foreground"
+                                    >
+                                        {{ profileMetrics.bmi ?? "--" }}
+                                    </p>
+                                    <span
+                                        v-if="bmiStatus"
+                                        class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium"
+                                        :class="bmiStatus.className"
+                                    >
+                                        {{ bmiStatus.label }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div
+                                class="rounded-xl border border-border bg-muted/30 px-4 py-3"
+                            >
+                                <p class="text-xs text-muted-foreground">
+                                    Estimated Body Fat
+                                </p>
+                                <p
+                                    class="mt-1 text-xl font-semibold text-foreground"
+                                >
+                                    {{
+                                        profileMetrics.bodyFatPercent == null
+                                            ? "--"
+                                            : `${profileMetrics.bodyFatPercent}%`
+                                    }}
+                                </p>
+                            </div>
+                            <div
+                                class="rounded-xl border border-border bg-muted/30 px-4 py-3"
+                            >
+                                <p class="text-xs text-muted-foreground">
+                                    {{ t("profile.starSign") }} /
+                                    {{ t("profile.chineseZodiac") }}
+                                </p>
+                                <p
+                                    class="mt-1 text-base font-semibold text-foreground"
+                                >
+                                    {{ starSign || "--" }}
+                                    <span class="mx-1 text-muted-foreground"
+                                        >·</span
+                                    >
+                                    {{ chineseZodiac || "--" }}
+                                </p>
                             </div>
                         </div>
                     </CardContent>
@@ -545,32 +874,62 @@ const activityOptions = [
                         }}</CardTitle>
                     </CardHeader>
                     <CardContent class="grid gap-3">
-                        <Button
-                            class="w-full gap-2 text-base font-semibold shadow-lg shadow-primary/20 transition-all hover:shadow-primary/30 hover:-translate-y-0.5"
-                            size="lg"
-                            :disabled="isSaving"
-                            @click="saveProfile"
+                        <div
+                            class="flex items-center gap-2 rounded-xl border border-border bg-background/70 px-3 py-2 text-sm"
                         >
                             <Loader2
-                                v-if="isSaving"
+                                v-if="autoSaveState === 'saving'"
                                 class="size-4 animate-spin"
                             />
-                            <Save v-else class="size-4" />
-                            {{
-                                isSaving
-                                    ? t("common.loading")
-                                    : t("common.save")
-                            }}
-                        </Button>
+                            <Check
+                                v-else-if="
+                                    autoSaveState === 'saved' ||
+                                    autoSaveState === 'idle'
+                                "
+                                class="size-4 text-emerald-500"
+                            />
+                            <X v-else class="size-4 text-destructive" />
+                            <span class="text-muted-foreground">
+                                {{ t("profile.autoSaveEnabled") }}
+                            </span>
+                            <span
+                                class="ml-auto text-xs"
+                                :class="
+                                    autoSaveState === 'error'
+                                        ? 'text-destructive'
+                                        : 'text-muted-foreground'
+                                "
+                            >
+                                {{
+                                    autoSaveState === "saving"
+                                        ? t("profile.autoSaving")
+                                        : autoSaveState === "saved"
+                                          ? t("profile.autoSaved")
+                                          : autoSaveState === "error"
+                                            ? t("profile.autoSaveFailed")
+                                            : t("profile.autoSaved")
+                                }}
+                            </span>
+                        </div>
 
-                        <Button
-                            variant="outline"
-                            class="w-full justify-start gap-2 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
-                            @click="session.logout"
-                        >
-                            <LogOut class="size-4" />
-                            {{ t("profile.logout") }}
-                        </Button>
+                        <div class="flex items-center justify-between">
+                            <RouterLink
+                                to="/auth/cancel"
+                                class="flex text-[12px] text-red-500"
+                            >
+                                <Info class="size-4" />
+                                申请注销账号
+                            </RouterLink>
+
+                            <Button
+                                variant="outline"
+                                class="justify-start gap-2 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                                @click="session.logout"
+                            >
+                                <LogOut class="size-4" />
+                                {{ t("profile.logout") }}
+                            </Button>
+                        </div>
                     </CardContent>
                 </Card>
 
