@@ -705,7 +705,7 @@ const bmiStatus = computed(() => {
                                 class="rounded-xl border border-border bg-muted/30 px-4 py-3"
                             >
                                 <p class="text-xs text-muted-foreground">
-                                    Estimated Body Fat
+                                    估算体脂
                                 </p>
                                 <p
                                     class="mt-1 text-xl font-semibold text-foreground"
