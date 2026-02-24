@@ -23,6 +23,7 @@
         "completionRate": "完成率",
         "recentLogs": "最近记录",
         "emptyLogs": "今天还没有记录",
+        "emptyLogsHint": "拍照或手动记录你的餐食，马上开始今天的追踪。",
         "viewMore": "查看详情"
     },
     "home": {

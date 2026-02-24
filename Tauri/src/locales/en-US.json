@@ -25,6 +25,7 @@
         "completionRate": "Completion Rate",
         "recentLogs": "Recent Logs",
         "emptyLogs": "No logs yet today",
+        "emptyLogsHint": "Snap a photo or manually log your meal to get started today.",
         "viewMore": "View details"
     },
     "home": {

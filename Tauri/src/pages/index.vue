@@ -34,6 +34,7 @@ interface FoodLog {
 
 const { t, locale } = useI18n();
 const session = useSessionStore();
+const router = useRouter();
 
 const dateLocale = computed(() => {
     return locale.value === "zh" ? zhCN : enUS;
@@ -129,6 +130,10 @@ const mealLabels = computed(() => ({
 
 const formatMeal = (type: string) =>
     mealLabels.value[type as keyof typeof mealLabels.value] || type;
+
+if (!session.isAuthenticated) {
+    router.push("/auth/login");
+}
 </script>
 
 <template>
@@ -313,8 +318,7 @@ const formatMeal = (type: string) =>
                             {{ t("dashboard.emptyLogs") }}
                         </h3>
                         <p class="mt-1 max-w-xs text-sm text-muted-foreground">
-                            Snap a photo or manually log your meal to get
-                            started today.
+                            {{ t("dashboard.emptyLogsHint") }}
                         </p>
                         <Button
                             as-child
