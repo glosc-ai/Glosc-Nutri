@@ -777,9 +777,9 @@ onBeforeUnmount(() => {
                 class="flex flex-row items-center justify-between space-y-0 p-6"
             >
                 <div class="flex items-center gap-4">
-                    <CardTitle class="text-xl font-semibold text-foreground">
+                    <!-- <CardTitle class="text-xl font-semibold text-foreground">
                         {{ t("record.title") }}
-                    </CardTitle>
+                    </CardTitle> -->
                     <div
                         class="flex items-center rounded-full border border-border bg-background shadow-sm"
                     >

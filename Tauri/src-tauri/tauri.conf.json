@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Glosc Nutri",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "identifier": "com.gloscai.nutri",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -33,10 +33,10 @@
       "icons/icon.ico"
     ],
     "android": {
-      "versionCode": 100
+      "versionCode": 1000
     },
     "iOS": {
-      "bundleVersion": "100"
+      "bundleVersion": "1000"
     }
   }
 }

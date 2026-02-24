@@ -1,86 +1,45 @@
-# Nuxt Minimal Starter
+# Glosc Nutri
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Glosc Nutri 是一款以 **AI 识别 + 营养分析 + 个性化建议** 为核心的饮食管理应用，帮助你更轻松地记录每天吃了什么，并持续优化饮食结构。
 
-## Setup
+## 我们能帮你做什么
 
-Make sure to install dependencies:
+- **拍照即记录**：上传食物图片，快速识别常见食物与营养信息。
+- **每日营养看板**：直观看到热量、蛋白质、脂肪、碳水等关键摄入情况。
+- **缺口分析与建议**：根据当天饮食状态，给出更实用的下一餐建议。
+- **历史趋势追踪**：按天/周查看变化，帮助建立长期健康习惯。
+- **轻量激励机制**：通过打卡与健康分反馈，提升坚持动力。
 
-```bash
-# npm
-npm install
+## 适合哪些人
 
-# pnpm
-pnpm install
+- 想控制体重或优化体脂的人
+- 工作忙、希望低门槛管理饮食的上班族
+- 关注控糖、控盐、均衡营养的健康管理人群
 
-# yarn
-yarn install
+## 产品特点
 
-# bun
-bun install
-```
+- **简单易用**：减少手动输入，降低记录负担。
+- **数据可视化**：关键指标一眼可见，变化更清晰。
+- **个性化导向**：从“记录”走向“行动建议”。
+- **多端体验**：支持跨设备使用，记录不易中断。
 
-## Development Server
+## 隐私与数据安全
 
-Start the development server on `http://localhost:3000`:
+我们重视你的数据安全与隐私权益。饮食记录、个人档案等数据仅用于提供营养分析与服务体验优化，不会用于与产品无关的用途。
 
-## Environment Variables
+详细说明请查看隐私政策页面。
 
-Create a `.env` file in the project root before calling backend APIs:
+## 语言支持
 
-```bash
-MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>?retryWrites=true&w=majority
-JWT_SECRET=your-secret
-```
+目前支持：
 
-If `MONGODB_URI` is missing or MongoDB is unavailable, server endpoints that require database access will return `503`.
+- 简体中文
+- English
 
-```bash
-# npm
-npm run dev
+## 联系我们
 
-# pnpm
-pnpm dev
+如需商务合作、反馈建议或获取帮助，欢迎通过官方渠道联系我们。
 
-# yarn
-yarn dev
+---
 
-# bun
-bun run dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Glosc Nutri：让健康饮食从“知道怎么吃”开始。
