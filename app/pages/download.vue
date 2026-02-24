@@ -11,7 +11,7 @@ import {
 import qrcode from "qrcode";
 
 const { t } = useI18n();
-const releaseUrl = "https://pan.aoe.top/GLosc/GLoscNutri";
+const releaseUrl = "https://pan.aoe.top/APP/Glosc/GloscNutri";
 
 useHead({
     title: t("download.title"),
