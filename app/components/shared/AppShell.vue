@@ -5,6 +5,11 @@ import BottomNav from "@/components/shared/BottomNav.vue";
 import SecurityIcon from "~~/public/icons/SecurityIcon.png";
 import logo from "~~/public/logo.png";
 
+type FriendLink = {
+    name: string;
+    url: string;
+};
+
 const route = useRoute();
 const sessionStore = useSessionStore();
 const { t, locales, locale } = useI18n();
@@ -26,47 +31,59 @@ const themeLabel = computed(() =>
 );
 
 const year = new Date().getFullYear();
+const friendLinks = ref<FriendLink[]>([]);
+const pending = ref(true);
+const failed = ref(false);
+
+async function loadFriendLinks() {
+    try {
+        const response = await fetch("https://api.aoe.top/api/friendly/links");
+        if (!response.ok) {
+            throw new Error(`Failed to load links: ${response.status}`);
+        }
+
+        const data = await response.json();
+        friendLinks.value = Array.isArray(data) ? data : [];
+    } catch (error) {
+        console.error(error);
+        failed.value = true;
+    } finally {
+        pending.value = false;
+    }
+}
+
+onMounted(loadFriendLinks);
 </script>
 
 <template>
     <div
-        class="relative min-h-screen flex flex-col bg-background selection:bg-brand/20 selection:text-brand-foreground"
-    >
+        class="relative min-h-screen flex flex-col bg-background selection:bg-brand/20 selection:text-brand-foreground">
         <!-- Background Decoration -->
         <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
             <div
-                class="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] rounded-full bg-brand/5 blur-[120px]"
-            />
+                class="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] rounded-full bg-brand/5 blur-[120px]" />
             <div
-                class="absolute top-[20%] -right-[10%] w-[35%] h-[35%] rounded-full bg-accent-strong/5 blur-[100px]"
-            />
+                class="absolute top-[20%] -right-[10%] w-[35%] h-[35%] rounded-full bg-accent-strong/5 blur-[100px]" />
             <div
-                class="absolute -bottom-[10%] left-[20%] w-[30%] h-[30%] rounded-full bg-brand/5 blur-[100px]"
-            />
+                class="absolute -bottom-[10%] left-[20%] w-[30%] h-[30%] rounded-full bg-brand/5 blur-[100px]" />
             <div
-                class="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] bg-size-[32px_32px] mask-[radial-gradient(ellipse_60%_60%_at_50%_50%,#000_70%,transparent_100%)] opacity-20 dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)]"
-            />
+                class="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] bg-size-[32px_32px] mask-[radial-gradient(ellipse_60%_60%_at_50%_50%,#000_70%,transparent_100%)] opacity-20 dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)]" />
         </div>
 
         <header
-            class="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl transition-all duration-300"
-        >
+            class="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl transition-all duration-300">
             <div
-                class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 md:px-10"
-            >
+                class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 md:px-10">
                 <div class="flex flex-col justify-center">
                     <nuxt-link
                         to="/"
-                        class="group flex flex-col transition-opacity hover:opacity-80"
-                    >
+                        class="group flex flex-col transition-opacity hover:opacity-80">
                         <h1
-                            class="font-display -mt-0.5 text-xl font-bold tracking-tight text-foreground md:text-2xl flex items-center"
-                        >
+                            class="font-display -mt-0.5 text-xl font-bold tracking-tight text-foreground md:text-2xl flex items-center">
                             <img
                                 :src="logo"
                                 alt="Logo"
-                                class="h-8 inline-block mr-1 rounded-md"
-                            />
+                                class="h-8 inline-block mr-1 rounded-md" />
                             <!-- 移动端隐藏 -->
                             <span class="hidden md:inline">
                                 {{ runtimeConfig.public.appName }}
@@ -77,14 +94,12 @@ const year = new Date().getFullYear();
 
                 <div class="flex items-center gap-2">
                     <div
-                        class="flex h-9 items-center gap-1.5 rounded-full border border-border/50 bg-card/40 pl-3 pr-1 backdrop-blur-md transition-colors hover:bg-card/60 hover:border-border/80"
-                    >
+                        class="flex h-9 items-center gap-1.5 rounded-full border border-border/50 bg-card/40 pl-3 pr-1 backdrop-blur-md transition-colors hover:bg-card/60 hover:border-border/80">
                         <NativeSelect v-model="locale" aria-label="Language">
                             <NativeSelectOption
                                 v-for="item in localeOptions"
                                 :key="item.code"
-                                :value="item.code"
-                            >
+                                :value="item.code">
                                 {{ item.name }}
                             </NativeSelectOption>
                         </NativeSelect>
@@ -96,12 +111,10 @@ const year = new Date().getFullYear();
                         size="icon"
                         class="size-9 rounded-full border border-border/50 bg-card/40 backdrop-blur-md transition-all hover:bg-card/60 hover:border-border/80"
                         :aria-label="themeLabel"
-                        @click="toggleTheme"
-                    >
+                        @click="toggleTheme">
                         <Sun
                             v-if="theme === 'dark'"
-                            class="size-4 transition-all"
-                        />
+                            class="size-4 transition-all" />
                         <Moon v-else class="size-4 transition-all" />
                     </Button>
 
@@ -111,8 +124,7 @@ const year = new Date().getFullYear();
                                 v-if="!sessionStore.isAuthenticated"
                                 size="sm"
                                 variant="outline"
-                                class="rounded-full px-4 gap-2 h-9"
-                            >
+                                class="rounded-full px-4 gap-2 h-9">
                                 <LogIn class="size-4" />
                                 <span class="hidden sm:inline">{{
                                     t("common.login")
@@ -123,8 +135,7 @@ const year = new Date().getFullYear();
                         <nuxt-link to="/download">
                             <Button
                                 size="sm"
-                                class="rounded-full px-4 gap-2 h-9"
-                            >
+                                class="rounded-full px-4 gap-2 h-9">
                                 <Download class="size-4" />
                                 <span>{{ t("nav.download") }}</span>
                             </Button>
@@ -183,21 +194,46 @@ const year = new Date().getFullYear();
 
         <footer class="border-t border-border/40 py-12 bg-background/40">
             <div
-                class="mx-auto max-w-7xl px-6 md:px-10 flex flex-col items-center gap-6"
-            >
+                class="mx-auto max-w-7xl px-6 md:px-10 flex flex-col items-center gap-6">
                 <!-- Logo Grayscale -->
                 <div
-                    class="opacity-50 grayscale hover:grayscale-0 transition-all duration-500"
-                >
+                    class="opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
                     <h1 class="font-display text-xl font-bold tracking-tight">
                         {{ runtimeConfig.public.appName }}
                     </h1>
                 </div>
 
                 <div
-                    class="text-center text-sm text-muted-foreground flex flex-col sm:flex-row items-center gap-2 sm:gap-6"
-                >
+                    class="text-center text-sm text-muted-foreground flex flex-col sm:flex-row items-center gap-2 sm:gap-6">
                     <span>© 2026-{{ year }} Glosc AI. 保留所有权利。</span>
+                </div>
+                <div class="w-full">
+                    <p
+                        class="text-[12px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                        友情链接
+                    </p>
+
+                    <div
+                        v-if="pending"
+                        class="mt-2 px-0 py-[0.2rem] text-[12px] text-muted-foreground/80">
+                        友链加载中...
+                    </div>
+                    <div
+                        v-else-if="failed"
+                        class="mt-2 px-0 py-[0.2rem] text-[12px] text-muted-foreground/80">
+                        友链加载失败，请稍后重试。
+                    </div>
+                    <div v-else class="mt-2 flex flex-wrap gap-x-2 gap-y-1">
+                        <a
+                            v-for="link in friendLinks"
+                            :key="link.url"
+                            :href="link.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="rounded-full px-[0.4rem] py-[0.2rem] text-[12px] leading-[1.4] text-foreground/70 transition hover:text-primary">
+                            {{ link.name }}
+                        </a>
+                    </div>
                 </div>
                 <div class="flex items-center justify-center">
                     <a
@@ -208,20 +244,17 @@ const year = new Date().getFullYear();
                         >沪ICP备2026003781号-1</a
                     >
                     <div
-                        class="hidden sm:block h-3 w-px bg-border ml-1 mr-1"
-                    ></div>
+                        class="hidden sm:block h-3 w-px bg-border ml-1 mr-1"></div>
 
                     <a
                         href="https://beian.mps.gov.cn/#/query/webSearch?code=31011202022083"
                         rel="noopener noreferrer"
                         target="_blank"
-                        class="group flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors rounded-full border border-transparent hover:border-border/50 px-3 py-1.5 hover:bg-card/50"
-                    >
+                        class="group flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors rounded-full border border-transparent hover:border-border/50 px-3 py-1.5 hover:bg-card/50">
                         <img
                             class="w-4 h-4 opacity-70 group-hover:opacity-100 transition-opacity"
                             :src="SecurityIcon"
-                            alt=""
-                        />
+                            alt="" />
                         <span>沪公网安备31011202022083号</span>
                     </a>
                 </div>
