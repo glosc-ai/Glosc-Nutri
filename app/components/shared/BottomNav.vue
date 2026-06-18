@@ -6,10 +6,10 @@ const props = defineProps<{ class?: string }>();
 const { t } = useI18n();
 const route = useRoute();
 
-const navItems = computed(() => [
+const navItems = computed<any>(() => [
     { label: t("nav.login"), to: "/auth/login", icon: LogIn },
     { label: t("nav.register"), to: "/auth/register", icon: UserPlus },
-    { label: t("nav.pay"), to: "/pay", icon: CreditCard, emphasis: true },
+    // { label: t("nav.pay"), to: "/pay", icon: CreditCard, emphasis: true },
     { label: t("nav.download"), to: "/download", icon: Download },
 ]);
 
