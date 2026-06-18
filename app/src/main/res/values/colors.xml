@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#10B981</color>
-    <color name="brand_dark">#047857</color>
-    <color name="accent">#F97316</color>
-    <color name="background">#F8FAFC</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="text_primary">#111827</color>
-    <color name="text_secondary">#6B7280</color>
+    <color name="brand">#F7C449</color>
+    <color name="brand_dark">#56A689</color>
+    <color name="accent">#FF8768</color>
+    <color name="background">#FFF8E2</color>
+    <color name="surface">#FFFDF6</color>
+    <color name="text_primary">#31281C</color>
+    <color name="text_secondary">#7B6849</color>
 </resources>
-

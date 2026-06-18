@@ -150,17 +150,21 @@ data class AppSettings(
     var apiKey: String = "",
     var model: String = "google/gemini-3-flash"
 ) {
-    fun chatCompletionsUrl(): String {
+    private fun apiBaseUrl(): String {
         val normalized = endpoint.trim()
             .ifBlank { "https://one.gloscai.com/v1" }
             .let { if (it.startsWith("http://") || it.startsWith("https://")) it else "https://$it" }
             .trimEnd('/')
-        return if (normalized.endsWith("/chat/completions")) {
-            normalized
-        } else {
-            "$normalized/chat/completions"
+        return when {
+            normalized.endsWith("/chat/completions") -> normalized.removeSuffix("/chat/completions")
+            normalized.endsWith("/models") -> normalized.removeSuffix("/models")
+            else -> normalized
         }
     }
+
+    fun chatCompletionsUrl(): String = "${apiBaseUrl()}/chat/completions"
+
+    fun modelsUrl(): String = "${apiBaseUrl()}/models"
 
     fun toJson(): JSONObject {
         return JSONObject()
@@ -249,6 +253,26 @@ data class AiRecommendation(
         }
     }
 }
+
+data class AppUpdateInfo(
+    val currentVersionName: String,
+    val latestVersionName: String,
+    val tagName: String,
+    val releaseName: String,
+    val releaseNotes: String,
+    val htmlUrl: String,
+    val apkAssetName: String,
+    val apkDownloadUrl: String,
+    val apkSizeBytes: Long,
+    val updateAvailable: Boolean,
+    val message: String
+)
+
+data class AppUpdateStatus(
+    val info: AppUpdateInfo?,
+    val message: String,
+    val downloadedApkPath: String? = null
+)
 
 fun JSONObject.doubleOrZero(name: String): Double {
     return when (val value = opt(name)) {

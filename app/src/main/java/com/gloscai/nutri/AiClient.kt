@@ -2,6 +2,7 @@ package com.gloscai.nutri
 
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
@@ -9,6 +10,34 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 object AiClient {
+    fun fetchModels(settings: AppSettings): List<String> {
+        if (settings.apiKey.trim().isEmpty()) {
+            throw IllegalStateException("请先填写 API key 后获取模型列表")
+        }
+        val connection = (URL(settings.modelsUrl()).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 30_000
+            readTimeout = 30_000
+            setRequestProperty("Authorization", "Bearer ${settings.apiKey.trim()}")
+            setRequestProperty("Accept", "application/json")
+        }
+
+        val code = connection.responseCode
+        val body = (if (code in 200..299) connection.inputStream else connection.errorStream)
+            ?.bufferedReader(Charsets.UTF_8)
+            ?.use { it.readText() }
+            .orEmpty()
+        connection.disconnect()
+
+        if (code !in 200..299) {
+            throw IllegalStateException("获取模型列表失败 ($code): $body")
+        }
+
+        return parseModelIds(body).ifEmpty {
+            throw IllegalStateException("模型列表为空")
+        }
+    }
+
     fun analyzeText(settings: AppSettings, text: String): AiNutritionResult {
         requireReady(settings)
         val languageName = "Simplified Chinese"
@@ -268,6 +297,23 @@ object AiClient {
         return AiNutritionResult(items, data.optString("suggestion"))
     }
 
+    private fun parseModelIds(body: String): List<String> {
+        val parsed = JSONTokener(body).nextValue()
+        val models = when (parsed) {
+            is JSONObject -> parsed.optJSONArray("data") ?: parsed.optJSONArray("models") ?: JSONArray()
+            is JSONArray -> parsed
+            else -> JSONArray()
+        }
+        val ids = mutableListOf<String>()
+        for (index in 0 until models.length()) {
+            when (val item = models.opt(index)) {
+                is String -> ids.add(item.trim())
+                is JSONObject -> ids.add(item.optString("id", item.optString("name")).trim())
+            }
+        }
+        return ids.filter { it.isNotBlank() }.distinct()
+    }
+
     private fun parseRecommendation(content: String): AiRecommendation {
         val root = JSONObject(extractJsonObject(content))
         val nextMeal = root.optJSONObject("nextMeal") ?: JSONObject()
@@ -339,4 +385,3 @@ object AiClient {
 
     private fun Double.round1(): Double = (this * 10.0).roundToInt() / 10.0
 }
-

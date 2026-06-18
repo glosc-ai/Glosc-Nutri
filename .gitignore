@@ -4,7 +4,9 @@ build/
 .idea/
 .DS_Store
 local.properties
+.env
+.env.*
+!.env.example
 *.iml
 captures/
 app/release/
-

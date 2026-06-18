@@ -69,6 +69,14 @@ class LocalStore(context: Context) {
         prefs.edit().putString(KEY_RECOMMENDATION, recommendation.toJson().toString()).apply()
     }
 
+    fun loadOnboardingCompleted(): Boolean {
+        return prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)
+    }
+
+    fun saveOnboardingCompleted(completed: Boolean) {
+        prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETED, completed).apply()
+    }
+
     fun clearAll() {
         prefs.edit().clear().apply()
     }
@@ -78,6 +86,6 @@ class LocalStore(context: Context) {
         private const val KEY_SETTINGS = "settings"
         private const val KEY_PROFILE = "profile"
         private const val KEY_RECOMMENDATION = "recommendation"
+        private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
     }
 }
-

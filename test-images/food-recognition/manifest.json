@@ -1,0 +1,114 @@
+[
+  {
+    "file": "pizza_chicago.jpg",
+    "expected_foods": [
+      {
+        "label": "pizza",
+        "keywords": ["pizza", "披萨", "比萨"]
+      }
+    ],
+    "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chicago-style%20pizza.jpg"
+  },
+  {
+    "file": "sushi_platter.jpg",
+    "expected_foods": [
+      {
+        "label": "sushi",
+        "keywords": ["sushi", "寿司"]
+      }
+    ],
+    "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sushi%20platter.jpg"
+  },
+  {
+    "file": "shoyu_ramen.jpg",
+    "expected_foods": [
+      {
+        "label": "ramen",
+        "keywords": ["ramen", "拉面"]
+      }
+    ],
+    "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Shoyu%20Ramen.jpg"
+  },
+  {
+    "file": "cheeseburger_fries.jpg",
+    "expected_foods": [
+      {
+        "label": "burger",
+        "keywords": ["burger", "hamburger", "汉堡"]
+      },
+      {
+        "label": "fries",
+        "keywords": ["fries", "薯条"]
+      }
+    ],
+    "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cheeseburger%20with%20Fries%20%285076301075%29.jpg"
+  },
+  {
+    "file": "greek_salad.jpg",
+    "expected_foods": [
+      {
+        "label": "salad",
+        "keywords": ["salad", "沙拉"]
+      }
+    ],
+    "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Greek%20salad%20%285178297958%29.jpg"
+  },
+  {
+    "file": "caesar_chicken_salad.jpg",
+    "expected_foods": [
+      {
+        "label": "salad",
+        "keywords": ["salad", "沙拉"]
+      },
+      {
+        "label": "chicken",
+        "keywords": ["chicken", "鸡肉", "鸡胸"]
+      }
+    ],
+    "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Caesar%20salad%20with%20chicken%2C%20homemade%20-%20Massachusetts.jpg"
+  },
+  {
+    "file": "spaghetti_bolognese.jpg",
+    "expected_foods": [
+      {
+        "label": "spaghetti",
+        "keywords": ["spaghetti", "意面", "意大利面"]
+      }
+    ],
+    "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bolognese%20spaghetti%20combo%20%2831962531236%29.jpg"
+  },
+  {
+    "file": "fish_and_chips.jpg",
+    "expected_foods": [
+      {
+        "label": "fish",
+        "keywords": ["fish", "鱼"]
+      },
+      {
+        "label": "chips",
+        "keywords": ["chips", "fries", "薯条"]
+      }
+    ],
+    "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/2016-02%20Fish%20and%20chips.jpg"
+  },
+  {
+    "file": "chinese_fried_rice.jpg",
+    "expected_foods": [
+      {
+        "label": "fried rice",
+        "keywords": ["fried rice", "炒饭"]
+      }
+    ],
+    "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chinese%20fried%20rice.jpg"
+  },
+  {
+    "file": "dumplings.jpg",
+    "expected_foods": [
+      {
+        "label": "xiaolongbao",
+        "keywords": ["xiaolongbao", "dumpling", "小笼包", "包子"]
+      }
+    ],
+    "source_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%E5%B0%8F%E9%BE%99%E5%8C%85%20Xiao%20Long%20Bao%20CNY3%20for%2010%20%281542205596%29.jpg"
+  }
+]
