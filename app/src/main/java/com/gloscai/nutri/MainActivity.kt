@@ -388,6 +388,7 @@ class MainActivity : Activity() {
             addInput(onboardingApiKey, "sk-...", password = true) {
                 onboardingApiKey = it
             }
+            addApiKeyGuide()
             addLabel("模型")
             val modelPicker = addModelDropdown(onboardingModel) {
                 onboardingModel = it
@@ -1066,6 +1067,7 @@ class MainActivity : Activity() {
                 val endpointInput = addInput(settings.endpoint, "https://one.gloscai.com/v1") { }
                 addLabel("API key")
                 val apiKeyInput = addInput(settings.apiKey, "sk-...", password = true) { }
+                addApiKeyGuide()
                 addLabel("模型")
                 var selectedModel = settings.model
                 val modelPicker = addModelDropdown(selectedModel) {
@@ -1701,6 +1703,17 @@ class MainActivity : Activity() {
         }, matchWrap())
     }
 
+    private fun LinearLayout.addApiKeyGuide() {
+        addView(TextView(this@MainActivity).apply {
+            text = "没有 API key？去 Glosc AI One 获取"
+            textSize = 13f
+            setTextColor(COLOR_BRAND_DARK)
+            paint.isUnderlineText = true
+            setPadding(0, dp(6), 0, dp(2))
+            setOnClickListener { openUrl(API_KEY_URL) }
+        }, matchWrap())
+    }
+
     private fun LinearLayout.addInput(
         value: String,
         hint: String,
@@ -1917,6 +1930,7 @@ class MainActivity : Activity() {
         private const val HISTORY_CALENDAR_ROWS = 6
         private const val HISTORY_CALENDAR_COLUMNS = 7
         private const val MODEL_LIST_PLACEHOLDER = "请先获取模型列表"
+        private const val API_KEY_URL = "https://one.gloscai.com/keys"
         private val GENDER_VALUES = listOf("male", "female", "other")
         private val GENDER_LABELS = listOf("男", "女", "其他")
         private val ACTIVITY_VALUES = listOf("sedentary", "light", "moderate", "active", "extreme")
