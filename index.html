@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Glosc Nutri - AI 饮食记录与营养看板</title>
+    <meta
+      name="description"
+      content="Glosc Nutri 是一款本地优先的 Android 饮食记录 app，支持拍照识别、文字餐食分析、营养看板、历史记录和 AI 下一餐建议。"
+    >
+    <meta property="og:title" content="Glosc Nutri - AI 饮食记录与营养看板">
+    <meta
+      property="og:description"
+      content="拍照或输入餐食，自动整理营养信息，在本机保存记录，并获得下一餐建议。"
+    >
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/app-logo.png">
+    <link rel="icon" href="assets/app-logo.png">
+    <link rel="apple-touch-icon" href="assets/app-logo.png">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header" data-site-header>
+      <a class="brand" href="#top" aria-label="Glosc Nutri 首页">
+        <img src="assets/app-logo.png" alt="" width="40" height="40">
+        <span>Glosc Nutri</span>
+      </a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-button>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span class="sr-only">打开导航</span>
+      </button>
+      <nav class="site-nav" id="site-nav" data-site-nav aria-label="主导航">
+        <a href="#features">功能</a>
+        <a href="#screens">界面</a>
+        <a href="#privacy">本地优先</a>
+        <a href="#workflow">流程</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="#download">下载</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Android 原生 App</p>
+          <h1>Glosc Nutri</h1>
+          <p class="hero-lede">
+            拍照、选图或输入一餐，快速获得营养拆解、饮食记录和下一餐建议。
+            数据保存在本机，AI 接口由你自己配置。
+          </p>
+          <div class="hero-actions" id="download">
+            <a class="button primary" href="#setup">开始使用</a>
+            <a class="button secondary" href="#features">查看功能</a>
+          </div>
+          <dl class="hero-stats" aria-label="产品重点">
+            <div>
+              <dt>5</dt>
+              <dd>核心页面</dd>
+            </div>
+            <div>
+              <dt>本地</dt>
+              <dd>保存记录</dd>
+            </div>
+            <div>
+              <dt>自备</dt>
+              <dd>模型与 Key</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" aria-label="Glosc Nutri 应用界面预览">
+          <div class="phone-shell">
+            <img
+              class="phone-screenshot"
+              src="assets/screenshots/dashboard.png"
+              alt="Glosc Nutri 今日看板界面"
+              width="1440"
+              height="3120"
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="section intro-band" aria-label="适用场景">
+        <div class="section-inner split">
+          <div>
+            <p class="eyebrow">为持续记录设计</p>
+            <h2>让每一餐变成可追踪的数据。</h2>
+          </div>
+          <p>
+            Glosc Nutri 聚焦日常饮食管理：一边减少手动录入成本，一边把热量、三大营养素、
+            记录历史和建议放在同一个工作流里。没有账号、会员或充值流程，打开后配置接口即可使用。
+          </p>
+        </div>
+      </section>
+
+      <section class="section screens-section" id="screens">
+        <div class="section-inner">
+          <div class="section-heading">
+            <p class="eyebrow">界面预览</p>
+            <h2>核心页面保持简洁，适合每天打开。</h2>
+          </div>
+          <div class="screens-grid" aria-label="Glosc Nutri 应用截图">
+            <figure class="screen-card">
+              <img
+                src="assets/screenshots/dashboard.png"
+                alt="Glosc Nutri 今日看板，展示热量、健康分、三大营养素和最近饮食记录"
+                width="1440"
+                height="3120"
+                loading="lazy"
+              >
+              <figcaption>今日看板</figcaption>
+            </figure>
+            <figure class="screen-card">
+              <img
+                src="assets/screenshots/record.png"
+                alt="Glosc Nutri 记录饮食页面，支持照片、拍照和文字描述"
+                width="1440"
+                height="3120"
+                loading="lazy"
+              >
+              <figcaption>记录饮食</figcaption>
+            </figure>
+            <figure class="screen-card">
+              <img
+                src="assets/screenshots/recommend.png"
+                alt="Glosc Nutri AI 推荐页面，展示近 7 日概览、热量趋势和下一餐建议"
+                width="1440"
+                height="3120"
+                loading="lazy"
+              >
+              <figcaption>AI 推荐</figcaption>
+            </figure>
+            <figure class="screen-card">
+              <img
+                src="assets/screenshots/history.png"
+                alt="Glosc Nutri 历史记录页面，按日历查看饮食记录"
+                width="1440"
+                height="3120"
+                loading="lazy"
+              >
+              <figcaption>历史记录</figcaption>
+            </figure>
+            <figure class="screen-card">
+              <img
+                src="assets/screenshots/settings.png"
+                alt="Glosc Nutri 设置页面，配置 AI 接口、模型和身体档案"
+                width="1440"
+                height="3120"
+                loading="lazy"
+              >
+              <figcaption>设置</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-inner">
+          <div class="section-heading">
+            <p class="eyebrow">功能一览</p>
+            <h2>从记录到建议，一次完成。</h2>
+          </div>
+
+          <div class="feature-panel">
+            <div class="feature-tabs" role="tablist" aria-label="功能模块">
+              <button class="feature-tab is-active" type="button" role="tab" aria-selected="true" data-feature="dashboard">
+                看板
+              </button>
+              <button class="feature-tab" type="button" role="tab" aria-selected="false" data-feature="record">
+                记录
+              </button>
+              <button class="feature-tab" type="button" role="tab" aria-selected="false" data-feature="recommend">
+                推荐
+              </button>
+              <button class="feature-tab" type="button" role="tab" aria-selected="false" data-feature="history">
+                历史
+              </button>
+              <button class="feature-tab" type="button" role="tab" aria-selected="false" data-feature="settings">
+                设置
+              </button>
+            </div>
+
+            <div class="feature-content" data-feature-content>
+              <div>
+                <p class="feature-kicker">营养看板</p>
+                <h3>当天摄入、三大营养素和进度一屏可读。</h3>
+                <p>
+                  自动汇总饮食记录，帮助你快速判断今天是否偏离目标，
+                  也方便回看不同餐次对总摄入的影响。
+                </p>
+              </div>
+              <div class="metric-board" aria-hidden="true">
+                <div class="ring">
+                  <span>72%</span>
+                </div>
+                <div class="bars">
+                  <span style="--bar: 76%"></span>
+                  <span style="--bar: 58%"></span>
+                  <span style="--bar: 42%"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section soft-band" id="privacy">
+        <div class="section-inner">
+          <div class="section-heading">
+            <p class="eyebrow">本地优先</p>
+            <h2>你掌控数据，也掌控 AI 接口。</h2>
+          </div>
+          <div class="principles">
+            <article>
+              <span>01</span>
+              <h3>本机保存</h3>
+              <p>饮食记录、个人资料和偏好存储在设备本地，日常使用不依赖账号体系。</p>
+            </article>
+            <article>
+              <span>02</span>
+              <h3>自配接口</h3>
+              <p>在设置页填写 OpenAI-compatible endpoint、API key 和模型名称后即可开始分析。</p>
+            </article>
+            <article>
+              <span>03</span>
+              <h3>轻流程</h3>
+              <p>应用不包含登录、授权、会员或充值流程，适合希望直接使用模型能力的用户。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="workflow">
+        <div class="section-inner">
+          <div class="section-heading">
+            <p class="eyebrow">使用流程</p>
+            <h2>三步完成一餐记录。</h2>
+          </div>
+          <div class="timeline">
+            <div>
+              <span>1</span>
+              <h3>拍照或输入</h3>
+              <p>通过相机、相册或文字描述录入食物。</p>
+            </div>
+            <div>
+              <span>2</span>
+              <h3>AI 分析</h3>
+              <p>识别菜品和份量，生成热量、蛋白质、碳水、脂肪等信息。</p>
+            </div>
+            <div>
+              <span>3</span>
+              <h3>确认保存</h3>
+              <p>调整条目后写入本地记录，并在看板和历史中持续追踪。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section setup-band" id="setup">
+        <div class="section-inner setup-grid">
+          <div>
+            <p class="eyebrow">安装准备</p>
+            <h2>准备一个可用模型和 API key。</h2>
+            <p>
+              Glosc Nutri 使用 OpenAI-compatible 聊天补全接口。安装后进入设置页，
+              填入 endpoint、API key 和模型名称，就可以开始识别餐食。
+            </p>
+          </div>
+          <div class="setup-box" aria-label="默认接口示例">
+            <span>Endpoint</span>
+            <code>https://one.gloscai.com/v1/chat/completions</code>
+            <span>Model</span>
+            <code>输入或选择你的模型名称</code>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="section-inner faq-layout">
+          <div class="section-heading">
+            <p class="eyebrow">FAQ</p>
+            <h2>常见问题</h2>
+          </div>
+          <div class="faq-list">
+            <details open>
+              <summary>是否需要注册账号？</summary>
+              <p>不需要。当前应用不包含登录、会员或充值流程。</p>
+            </details>
+            <details>
+              <summary>数据会保存到哪里？</summary>
+              <p>饮食记录和个人配置保存在本机设备中。</p>
+            </details>
+            <details>
+              <summary>可以用自己的模型服务吗？</summary>
+              <p>可以。只要服务兼容 OpenAI chat completions 接口，就可以在设置页填写 endpoint、API key 和模型名称。</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <img src="assets/app-logo.png" alt="" width="36" height="36">
+        <span>Glosc Nutri</span>
+      </div>
+      <p>AI 饮食记录与营养看板。</p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

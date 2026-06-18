@@ -1,0 +1,32 @@
+[
+  {
+    "id": "dashboard",
+    "title": "今日看板",
+    "src": "assets/screenshots/dashboard.png",
+    "alt": "Glosc Nutri 今日看板，展示热量、健康分、三大营养素和最近饮食记录"
+  },
+  {
+    "id": "record",
+    "title": "记录饮食",
+    "src": "assets/screenshots/record.png",
+    "alt": "Glosc Nutri 记录饮食页面，支持照片、拍照和文字描述"
+  },
+  {
+    "id": "recommend",
+    "title": "AI 推荐",
+    "src": "assets/screenshots/recommend.png",
+    "alt": "Glosc Nutri AI 推荐页面，展示近 7 日概览、热量趋势和下一餐建议"
+  },
+  {
+    "id": "history",
+    "title": "历史记录",
+    "src": "assets/screenshots/history.png",
+    "alt": "Glosc Nutri 历史记录页面，按日历查看饮食记录"
+  },
+  {
+    "id": "settings",
+    "title": "设置",
+    "src": "assets/screenshots/settings.png",
+    "alt": "Glosc Nutri 设置页面，配置 AI 接口、模型和身体档案"
+  }
+]

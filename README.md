@@ -1,25 +1,29 @@
-# Glosc Nutri Android
+# Glosc Nutri 官网
 
-Glosc Nutri Android 是原生 Kotlin Android 版本。旧的 Nuxt/Tauri/后端实现已经移除，应用不再包含登录、授权、会员或充值流程。
+这是 Glosc Nutri 的纯静态官网分支，无框架、无构建步骤。
 
-## 核心变化
+## 文件结构
 
-- 用户数据保存在本机设备中。
-- AI 直接请求 OpenAI-compatible 接口：`https://one.gloscai.com/v1/chat/completions`。
-- 用户只需要在设置页填写 API key，并输入或选择模型名称。
-- 支持拍照/选图识别、文字餐食分析、饮食记录、营养看板、历史记录、AI 下一餐建议。
+- `index.html`：页面结构和内容
+- `styles.css`：响应式样式
+- `script.js`：导航、功能切换和 FAQ 展开交互
+- `assets/app-logo.png`：应用 logo
+- `assets/screenshots/`：官网使用的应用界面截图
 
-## 构建
+## 本地预览
 
-需要本机安装 JDK 和 Android SDK。
+直接用浏览器打开 `index.html` 即可。也可以用任意静态服务器预览：
 
 ```bash
-./gradlew assembleDebug
+python3 -m http.server 8080
 ```
 
-Debug APK 输出位置：
+然后访问：
 
 ```text
-app/build/outputs/apk/debug/app-debug.apk
+http://localhost:8080
 ```
 
+## 部署
+
+把本目录作为静态站点发布即可，入口文件是 `index.html`。
