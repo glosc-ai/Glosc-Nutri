@@ -38,6 +38,7 @@ import android.widget.TextView
 import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import com.google.firebase.analytics.FirebaseAnalytics
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Calendar
@@ -47,6 +48,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
+    private lateinit var analytics: FirebaseAnalytics
     private lateinit var store: LocalStore
     private lateinit var updateClient: GitHubReleaseUpdateClient
     private lateinit var root: LinearLayout
@@ -82,6 +84,7 @@ class MainActivity : Activity() {
     private var historyCalendarYear: Int = Calendar.getInstance().get(Calendar.YEAR)
     private var historyCalendarMonth: Int = Calendar.getInstance().get(Calendar.MONTH)
     private var selectedHistoryDayKey: String = NutritionMath.dayKey(System.currentTimeMillis())
+    private var currentScreenName: String? = null
 
     private var draftItems: MutableList<FoodItem> = mutableListOf()
     private var draftSuggestion: String = ""
@@ -103,6 +106,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        analytics = FirebaseAnalytics.getInstance(this)
         store = LocalStore(this)
         updateClient = GitHubReleaseUpdateClient(File(filesDir, "updates"))
         registerBackCallback()
@@ -238,6 +242,7 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
+        logScreenView("tab_${tab.name.lowercase()}")
     }
 
     private fun showOnboarding(resetDraft: Boolean = false) {
@@ -252,6 +257,19 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
+        )
+        logScreenView("onboarding_step_${onboardingStepIndex + 1}")
+    }
+
+    private fun logScreenView(screenName: String) {
+        if (currentScreenName == screenName) return
+        currentScreenName = screenName
+        analytics.logEvent(
+            FirebaseAnalytics.Event.SCREEN_VIEW,
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.SCREEN_NAME, screenName)
+                putString(FirebaseAnalytics.Param.SCREEN_CLASS, "MainActivity")
+            }
         )
     }
 

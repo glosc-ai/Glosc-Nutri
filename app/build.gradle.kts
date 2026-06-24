@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.gms.google-services")
 }
 
 val releaseVersionCode = providers.gradleProperty("versionCode")
@@ -72,4 +73,6 @@ android {
 
 dependencies {
     implementation(kotlin("stdlib"))
+    implementation(platform("com.google.firebase:firebase-bom:34.15.0"))
+    implementation("com.google.firebase:firebase-analytics")
 }
